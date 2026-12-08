@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Encomendas Natal 2026 • De Além-Mar</title>
+  <style>
+    :root {
+      --creme: #F8F5F0;
+      --branco: #FFFFFF;
+      --dourado: #9E6B2B;
+      --dourado-escuro: #7A501C;
+      --azul: #1D4E78;
+      --azul-claro: #EAF2F8;
+      --vinho: #8B2635;
+      --verde: #2E7D32;
+      --verde-claro: #E8F5E9;
+      --texto: #2A2622;
+      --cinza: #666058;
+      --borda: #E2D9CC;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { margin: 0; background: var(--creme); color: var(--texto); }
+
+    header {
+      background: var(--branco);
+      border-bottom: 2px solid var(--borda);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .brand-box { display: flex; align-items: center; gap: 14px; }
+
+    .logo-frame {
+      background: #FFFFFF;
+      border: 1px solid var(--borda);
+      border-radius: 10px;
+      padding: 6px 10px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-frame img { max-height: 40px; width: auto; display: block; }
+    .brand-titles h1 { margin: 0; font-size: 17px; color: var(--azul); }
+    .brand-titles small { display: block; color: var(--cinza); font-size: 12px; }
+
+    nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .nav-btn {
+      background: #F4EFE8;
+      color: var(--texto);
+      border: 1px solid var(--borda);
+      padding: 8px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: 0.2s;
+    }
+    .nav-btn.active { background: var(--azul); border-color: var(--azul); color: #FFF; }
+
+    .container { max-width: 1180px; margin: 18px auto; padding: 0 14px 40px; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .card {
+      background: var(--branco);
+      border: 1px solid var(--borda);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .card h2 { margin-top: 0; font-size: 17px; color: var(--azul); border-bottom: 1px solid var(--borda); padding-bottom: 8px; }
+
+    .stepper { display: flex; gap: 10px; margin-bottom: 16px; }
+    .step-pill {
+      flex: 1; text-align: center; padding: 10px; border-radius: 8px;
+      background: #ECE5DA; color: var(--cinza); font-weight: 600; font-size: 13px;
+    }
+    .step-pill.active { background: var(--dourado); color: #FFF; }
+    .step-pill.done { background: var(--verde); color: #FFF; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--cinza); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #D5CBBF;
+      border-radius: 8px; font-size: 14px; background: #FFF;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--azul); }
+
+    .btn {
+      padding: 10px 16px; border: none; border-radius: 8px;
+      font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.15s;
+    }
+    .btn-primary { background: var(--azul); color: #FFF; }
+    .btn-primary:hover { background: #153959; }
+    .btn-gold { background: var(--dourado); color: #FFF; }
+    .btn-gold:hover { background: var(--dourado-escuro); }
+    .btn-green { background: var(--verde); color: #FFF; }
+    .btn-outline { background: #FFF; border: 1px solid var(--borda); color: var(--texto); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    .pdv-layout { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
+    @media (max-width: 860px) { .pdv-layout { grid-template-columns: 1fr; } }
+
+    .prod-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px; max-height: 520px; overflow-y: auto; padding-right: 4px;
+    }
+    .prod-card {
+      border: 1px solid var(--borda); border-radius: 10px; padding: 10px;
+      background: #FFFCF8; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .prod-cat { font-size: 10px; text-transform: uppercase; color: var(--dourado-escuro); font-weight: 700; }
+    .prod-name { font-weight: 700; font-size: 13px; margin: 4px 0; }
+    .prod-info { font-size: 11px; color: var(--cinza); margin-bottom: 8px; }
+    .prod-price { font-size: 15px; font-weight: 800; color: var(--azul); margin-bottom: 8px; }
+
+    .cart-item {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--borda); padding: 8px 0; gap: 8px; font-size: 13px;
+    }
+    .qty-box { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--borda);
+      background: #F5EFE6; font-weight: 800; cursor: pointer;
+    }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi-card {
+      background: var(--branco); border: 1px solid var(--borda);
+      border-left: 5px solid var(--dourado); border-radius: 10px; padding: 14px;
+    }
+    .kpi-card.azul { border-left-color: var(--azul); }
+    .kpi-card.verde { border-left-color: var(--verde); }
+    .kpi-label { font-size: 12px; color: var(--cinza); font-weight: 600; }
+    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 4px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--borda); text-align: left; }
+    th { background: #F6EFE6; color: var(--azul); font-weight: 700; }
+    tr:hover { background: #FCF9F4; }
+
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+    .badge-pago { background: var(--verde-claro); color: var(--verde); }
+    .badge-pend { background: #FFF3E0; color: #E65100; }
+    .badge-ent { background: var(--azul-claro); color: var(--azul); }
+
+    .hidden { display: none !important; }
+    .resumo-cliente-bar {
+      background: var(--azul-claro); border: 1px solid #C5DDF2; padding: 10px 14px;
+      border-radius: 8px; margin-bottom: 14px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 8px; font-size: 13px;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.48);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; z-index: 999;
+    }
+    .modal-box {
+      background: var(--branco); border-radius: 14px; max-width: 780px; width: 100%;
+      max-height: 90vh; overflow-y: auto; padding: 20px; border: 1px solid var(--borda);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.22);
+    }
+    .alerta-pago {
+      background: #FFF8E1; border: 1px solid #FBC02D; color: #6D4C00;
+      padding: 10px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; margin-bottom: 12px;
+    }
+
+    @media print {
+      header, .no-print { display: none !important; }
+      body { background: #FFF; }
+      .card { border: none; box-shadow: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand-box">
+    <div class="logo-frame">
+      <img id="logo-img"
+           src="https://lh3.googleusercontent.com/d/1sMZQy8a8uOQL6rqghe-xJdiaXzBeYoXB"
+           onerror="this.onerror=null; this.src='https://drive.google.com/thumbnail?id=1sMZQy8a8uOQL6rqghe-xJdiaXzBeYoXB&sz=w400';"
+           alt="De Além-Mar — Confeitaria Portuguesa" />
+    </div>
+    <div class="brand-titles">
+      <h1>Encomendas de Natal 2026</h1>
+      <small>Gestão de Pedidos, Financeiro & Programa de Produção</small>
+    </div>
+  </div>
+  <nav>
+    <button class="nav-btn active" onclick="trocarTela('pdv', this)">Nova Encomenda</button>
+    <button class="nav-btn" onclick="trocarTela('encomendas', this)">Encomendas</button>
+    <button class="nav-btn" onclick="trocarTela('financeiro', this)">Financeiro</button>
+    <button class="nav-btn" onclick="trocarTela('producao', this)">Produção</button>
+  </nav>
+</header>
+
+<div class="container">
+
+  <div id="screen-pdv" class="screen active">
+    <div class="stepper">
+      <div id="pill-step1" class="step-pill active">1. Dados do Cliente e Entrega</div>
+      <div id="pill-step2" class="step-pill">2. Itens da Encomenda e Pagamento</div>
+    </div>
+
+    <div id="pdv-step1" class="card">
+      <h2>Passo 1 — Identificação do Cliente e Agendamento</h2>
+      <div class="grid-2">
+        <div>
+          <label>Nome Completo do Cliente *</label>
+          <input type="text" id="cli-nome" placeholder="Ex: Maria Virgínia Lima" />
+        </div>
+        <div>
+          <label>Telefone / WhatsApp *</label>
+          <input type="tel" id="cli-telefone" placeholder="Ex: (71) 99999-9999" />
+        </div>
+        <div>
+          <label>Data de Entrega / Retirada *</label>
+          <input type="date" id="cli-data" value="2026-12-24" />
+        </div>
+        <div>
+          <label>Horário de Entrega / Retirada</label>
+          <div style="display:flex; gap:8px;">
+            <input type="time" id="cli-hora" />
+            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('cli-hora').value=''; alert('Horário ficará marcado como A confirmar.');">A confirmar</button>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <label>Observações (opcional)</label>
+        <input type="text" id="cli-obs" placeholder="Ex: Retirada na loja RV / Embalar para presente" />
+      </div>
+      <div style="margin-top:18px; text-align:right;">
+        <button class="btn btn-gold" onclick="irParaPasso2()">Avançar para Itens e Pagamento</button>
+      </div>
+    </div>
+
+    <div id="pdv-step2" class="hidden">
+      <div class="resumo-cliente-bar">
+        <div id="info-cliente-resumo"></div>
+        <button class="btn btn-outline btn-sm" onclick="voltarPasso1()">Editar Cliente / Data</button>
+      </div>
+
+      <div class="pdv-layout">
+        <div class="card">
+          <h2>Selecione os Produtos / Kits</h2>
+          <div class="grid-2" style="margin-bottom:12px;">
+            <input type="text" id="busca-prod" placeholder="Buscar produto..." oninput="filtrarProdutos()" />
+            <select id="filtro-cat" onchange="filtrarProdutos()">
+              <option value="">Todas as categorias</option>
+            </select>
+          </div>
+          <div id="lista-produtos" class="prod-grid">Carregando cardápio...</div>
+        </div>
+
+        <div class="card">
+          <h2>Resumo do Pedido</h2>
+          <div id="lista-carrinho" style="min-height:110px; margin-bottom:12px;">
+            <p style="color:var(--cinza); font-size:13px;">Nenhum item adicionado ainda.</p>
+          </div>
+
+          <div style="background:#F8F3EC; padding:12px; border-radius:8px; margin-bottom:14px;">
+            <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--cinza);">
+              <span>Total de Unidades (Produção):</span>
+              <strong id="total-unid-prod">0 und</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:18px; font-weight:800; color:var(--azul); margin-top:6px;">
+              <span>TOTAL A PAGAR:</span>
+              <span id="total-pedido">R$ 0,00</span>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label>Forma de Pagamento *</label>
+              <select id="pag-forma">
+                <option value="PIX Chave">PIX Chave</option>
+                <option value="PIX Link">PIX Link</option>
+                <option value="Crédito Link">Crédito Link</option>
+              </select>
+            </div>
+            <div>
+              <label>Status do Pagamento</label>
+              <select id="pag-status">
+                <option value="Pago">Pago (Confirmado)</option>
+                <option value="Pendente">Aguardando Pagamento</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top:16px; display:flex; gap:8px;">
+            <button class="btn btn-outline" style="flex:1;" onclick="voltarPasso1()">Voltar</button>
+            <button class="btn btn-green" id="btn-salvar" style="flex:2;" onclick="salvarEncomenda()">Finalizar Encomenda</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-encomendas" class="screen">
+    <div class="card">
+      <h2>Encomendas Já Registradas</h2>
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div>
+          <label>Buscar Cliente ou Código</label>
+          <input type="text" id="enc-busca" placeholder="Ex: Maria ou NAT-IMP-01" oninput="renderEncomendas()" />
+        </div>
+        <div>
+          <label>Data de Retirada / Entrega</label>
+          <input type="date" id="enc-data" onchange="renderEncomendas()" />
+        </div>
+        <div>
+          <label>Status do Pagamento</label>
+          <select id="enc-status-pag" onchange="renderEncomendas()">
+            <option value="">Todos</option>
+            <option value="Pago">Pago</option>
+            <option value="Pendente">Pendente</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pedido</th>
+              <th>Cliente / Telefone</th>
+              <th>Data / Horário</th>
+              <th>Itens</th>
+              <th>Pagamento</th>
+              <th>Status</th>
+              <th>Total</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-encomendas"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-financeiro" class="screen">
+    <div class="card no-print">
+      <h2>Filtros Financeiros</h2>
+      <div class="grid-3">
+        <div>
+          <label>Data Entrega (Início)</label>
+          <input type="date" id="fin-dt-ini" onchange="renderFinanceiro()" />
+        </div>
+        <div>
+          <label>Data Entrega (Fim)</label>
+          <input type="date" id="fin-dt-fim" onchange="renderFinanceiro()" />
+        </div>
+        <div>
+          <label>Forma de Pagamento</label>
+          <select id="fin-forma" onchange="renderFinanceiro()">
+            <option value="">Todas</option>
+            <option value="PIX Chave">PIX Chave</option>
+            <option value="PIX Link">PIX Link</option>
+            <option value="Crédito Link">Crédito Link</option>
+          </select>
+        </div>
+        <div>
+          <label>Status Pagamento</label>
+          <select id="fin-status" onchange="renderFinanceiro()">
+            <option value="">Todos</option>
+            <option value="Pago">Pago</option>
+            <option value="Pendente">Pendente</option>
+          </select>
+        </div>
+        <div>
+          <label>Buscar Cliente</label>
+          <input type="text" id="fin-cliente" placeholder="Nome do cliente..." oninput="renderFinanceiro()" />
+        </div>
+        <div style="display:flex; align-items:flex-end; gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="limparFiltrosFin()">Limpar</button>
+          <button class="btn btn-primary btn-sm" onclick="exportarCSVFinanceiro()">CSV</button>
+          <button class="btn btn-gold btn-sm" onclick="window.print()">PDF</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card azul">
+        <div class="kpi-label">Faturamento Filtrado</div>
+        <div class="kpi-val" id="kpi-total">R$ 0,00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">PIX Chave</div>
+        <div class="kpi-val" id="kpi-pix-chave">R$ 0,00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">PIX Link</div>
+        <div class="kpi-val" id="kpi-pix-link">R$ 0,00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Crédito Link</div>
+        <div class="kpi-val" id="kpi-cred-link">R$ 0,00</div>
+      </div>
+      <div class="kpi-card verde">
+        <div class="kpi-label">Qtd. Encomendas / Ticket Médio</div>
+        <div class="kpi-val" id="kpi-qtd">0 | R$ 0,00</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Relatório Analítico de Vendas</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pedido</th>
+              <th>Cliente / Telefone</th>
+              <th>Entrega</th>
+              <th>Itens</th>
+              <th>Pagamento</th>
+              <th>Status</th>
+              <th>Valor Total</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-financeiro"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-producao" class="screen">
+    <div class="card no-print">
+      <h2>Programa de Produção & Entregas</h2>
+      <div class="grid-3">
+        <div>
+          <label>Filtrar Data de Produção / Entrega</label>
+          <input type="date" id="prod-data" value="2026-12-24" onchange="renderProducao()" />
+        </div>
+        <div>
+          <label>Status de Entrega</label>
+          <select id="prod-status" onchange="renderProducao()">
+            <option value="">Todos os pedidos</option>
+            <option value="Pendente">Apenas Pendentes</option>
+            <option value="Entregue">Apenas Entregues</option>
+          </select>
+        </div>
+        <div style="display:flex; align-items:flex-end; gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('prod-data').value=''; renderProducao();">Todas</button>
+          <button class="btn btn-primary btn-sm" onclick="exportarCSVProducao()">CSV</button>
+          <button class="btn btn-gold btn-sm" onclick="window.print()">PDF</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>1. Ordem de Produção Consolidada (Com Conversão de Kits em Unidades)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Produto Base (Cozinha / Produção)</th>
+              <th>Detalhamento (Kits / Avulsos Vendidos)</th>
+              <th style="text-align:right;">Total a Produzir</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-prod-consolidado"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Cronograma de Entregas / Retiradas por Cliente</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data / Horário</th>
+              <th>Cliente & Telefone</th>
+              <th>Itens do Pedido</th>
+              <th>Pagamento</th>
+              <th>Observações</th>
+              <th class="no-print">Entrega</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-prod-pedidos"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="modal-editar" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--borda); padding-bottom:10px; margin-bottom:14px;">
+      <h2 style="margin:0; color:var(--azul);">Editar Encomenda <span id="edit-id-label"></span></h2>
+      <button class="btn btn-outline btn-sm" onclick="fecharModalEdicao()">Fechar</button>
+    </div>
+
+    <div id="edit-aviso-pago" class="alerta-pago hidden">
+      Esta encomenda já está com status <strong>PAGO</strong>. Se você alterar os itens, o valor total poderá mudar.
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label>Nome do Cliente *</label>
+        <input type="text" id="edit-cliente" />
+      </div>
+      <div>
+        <label>Telefone / WhatsApp</label>
+        <input type="tel" id="edit-telefone" />
+      </div>
+      <div>
+        <label>Data de Entrega / Retirada *</label>
+        <input type="date" id="edit-data" />
+      </div>
+      <div>
+        <label>Horário de Entrega / Retirada</label>
+        <input type="text" id="edit-hora" placeholder="Ex: 14:30 ou A confirmar" />
+      </div>
+      <div>
+        <label>Forma de Pagamento</label>
+        <select id="edit-forma">
+          <option value="PIX Chave">PIX Chave</option>
+          <option value="PIX Link">PIX Link</option>
+          <option value="Crédito Link">Crédito Link</option>
+        </select>
+      </div>
+      <div>
+        <label>Status do Pagamento</label>
+        <select id="edit-status-pag">
+          <option value="Pago">Pago</option>
+          <option value="Pendente">Pendente</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-top:12px;">
+      <label>Observações</label>
+      <input type="text" id="edit-obs" />
+    </div>
+
+    <div style="margin-top:16px; border-top:1px solid var(--borda); padding-top:12px;">
+      <label>Adicionar Item à Encomenda</label>
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <select id="edit-add-prod" style="flex:1;"></select>
+        <button type="button" class="btn btn-primary btn-sm" onclick="adicionarItemEdicao()">+ Incluir Item</button>
+      </div>
+
+      <div id="edit-lista-itens"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; background:#F8F3EC; padding:10px 14px; border-radius:8px; margin-top:12px;">
+        <strong>Novo Total da Encomenda:</strong>
+        <strong id="edit-total-display" style="font-size:17px; color:var(--azul);">R$ 0,00</strong>
+      </div>
+    </div>
+
+    <div style="margin-top:18px; display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn btn-outline" onclick="fecharModalEdicao()">Cancelar</button>
+      <button class="btn btn-green" id="btn-salvar-edicao" onclick="salvarEdicaoEncomenda()">Salvar Alterações</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Substitua pela URL /exec do seu Web App do Google Apps Script no Passo 3
+  const API_URL = 'COLE_AQUI_A_URL_DO_WEB_APP_APPS_SCRIPT';
+
+  let produtos = [];
+  let carrinho = [];
+  let pedidosCache = [];
+
+  let pedidoEmEdicao = null;
+  let itensEdicao = [];
+  let itensModificadosNaEdicao = false;
+
+  async function chamarAPI(acao, payload = {}) {
+    if (!API_URL || API_URL.startsWith('COLE_AQUI')) {
+      throw new Error('Configure a constante API_URL com a URL do Web App do Apps Script.');
+    }
+
+    if (acao === 'obterProdutos' || acao === 'obterDadosCompletos') {
+      const url = `${API_URL}?acao=${encodeURIComponent(acao)}`;
+      const resp = await fetch(url);
+      return await resp.json();
+    }
+
+    const resp = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ acao, payload })
+    });
+    return await resp.json();
+  }
+
+  window.onload = function() {
+    carregarProdutos();
+    carregarPedidos();
+  };
+
+  function trocarTela(tela, btn) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('screen-' + tela).classList.add('active');
+    if (btn) btn.classList.add('active');
+
+    if (tela === 'encomendas' || tela === 'financeiro' || tela === 'producao') {
+      carregarPedidos();
+    }
+  }
+
+  async function carregarProdutos() {
+    try {
+      const lista = await chamarAPI('obterProdutos');
+      produtos = Array.isArray(lista) ? lista : [];
+      const cats = [...new Set(produtos.map(p => p.categoria))];
+      const selCat = document.getElementById('filtro-cat');
+      selCat.innerHTML = '<option value="">Todas as categorias</option>';
+      cats.forEach(c => {
+        selCat.innerHTML += `<option value="${c}">${c}</option>`;
+      });
+
+      const selAdd = document.getElementById('edit-add-prod');
+      selAdd.innerHTML = produtos.map((p, idx) =>
+        `<option value="${idx}">${p.nome} (${fmtBRL(p.preco)})</option>`
+      ).join('');
+
+      renderProdutos(produtos);
+    } catch (err) {
+      document.getElementById('lista-produtos').innerHTML = `<p style="color:var(--vinho);">${err.message}</p>`;
+    }
+  }
+
+  function filtrarProdutos() {
+    const termo = document.getElementById('busca-prod').value.toLowerCase();
+    const cat = document.getElementById('filtro-cat').value;
+    const filtrados = produtos.filter(p =>
+      (!cat || p.categoria === cat) &&
+      (p.nome.toLowerCase().includes(termo) || p.codigo.toLowerCase().includes(termo))
+    );
+    renderProdutos(filtrados);
+  }
+
+  function renderProdutos(lista) {
+    const box = document.getElementById('lista-produtos');
+    if (!lista.length) {
+      box.innerHTML = '<p>Nenhum produto encontrado.</p>';
+      return;
+    }
+    box.innerHTML = lista.map(p => {
+      const idxReal = produtos.findIndex(x => x.codigo === p.codigo);
+      const infoFator = p.fator > 1 ? `Equivale a ${p.fator} und (${p.produtoBase})` : 'Item unitário';
+      return `
+        <div class="prod-card">
+          <div>
+            <div class="prod-cat">${p.categoria}</div>
+            <div class="prod-name">${p.nome}</div>
+            <div class="prod-info">${infoFator}</div>
+          </div>
+          <div>
+            <div class="prod-price">${fmtBRL(p.preco)}</div>
+            <button class="btn btn-primary btn-sm" style="width:100%;" onclick="addCarrinho(${idxReal})">+ Adicionar</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function irParaPasso2() {
+    const nome = document.getElementById('cli-nome').value.trim();
+    const tel = document.getElementById('cli-telefone').value.trim();
+    const data = document.getElementById('cli-data').value;
+    const hora = document.getElementById('cli-hora').value || 'A confirmar';
+
+    if (!nome) return alert('Informe o nome do cliente.');
+    if (!tel) return alert('Informe o telefone/WhatsApp do cliente.');
+    if (!data) return alert('Informe a data de entrega.');
+
+    const dataBr = data.split('-').reverse().join('/');
+    document.getElementById('info-cliente-resumo').innerHTML =
+      `<strong>Cliente:</strong> ${nome} (${tel}) &nbsp;|&nbsp; <strong>Entrega:</strong> ${dataBr} às ${hora}`;
+
+    document.getElementById('pdv-step1').classList.add('hidden');
+    document.getElementById('pdv-step2').classList.remove('hidden');
+    document.getElementById('pill-step1').classList.remove('active');
+    document.getElementById('pill-step1').classList.add('done');
+    document.getElementById('pill-step2').classList.add('active');
+  }
+
+  function voltarPasso1() {
+    document.getElementById('pdv-step2').classList.add('hidden');
+    document.getElementById('pdv-step1').classList.remove('hidden');
+    document.getElementById('pill-step2').classList.remove('active');
+    document.getElementById('pill-step1').classList.remove('done');
+    document.getElementById('pill-step1').classList.add('active');
+  }
+
+  function addCarrinho(idx) {
+    const p = produtos[idx];
+    if (!p) return;
+    const ex = carrinho.find(i => i.codigo === p.codigo);
+    if (ex) ex.qtd++;
+    else carrinho.push({ ...p, qtd: 1 });
+    renderCarrinho();
+  }
+
+  function alterarQtd(idx, delta) {
+    carrinho[idx].qtd += delta;
+    if (carrinho[idx].qtd <= 0) carrinho.splice(idx, 1);
+    renderCarrinho();
+  }
+
+  function renderCarrinho() {
+    const box = document.getElementById('lista-carrinho');
+    if (!carrinho.length) {
+      box.innerHTML = '<p style="color:var(--cinza); font-size:13px;">Nenhum item adicionado ainda.</p>';
+      document.getElementById('total-pedido').innerText = 'R$ 0,00';
+      document.getElementById('total-unid-prod').innerText = '0 und';
+      return;
+    }
+
+    let total = 0;
+    let totalUnid = 0;
+    box.innerHTML = carrinho.map((item, idx) => {
+      const sub = item.preco * item.qtd;
+      const unid = item.fator * item.qtd;
+      total += sub;
+      totalUnid += unid;
+      return `
+        <div class="cart-item">
+          <div style="flex:1;">
+            <strong>${item.nome}</strong><br>
+            <small style="color:var(--cinza);">${fmtBRL(item.preco)} • Prod: ${unid} und</small>
+          </div>
+          <div class="qty-box">
+            <button class="qty-btn" onclick="alterarQtd(${idx}, -1)">-</button>
+            <strong>${item.qtd}</strong>
+            <button class="qty-btn" onclick="alterarQtd(${idx}, 1)">+</button>
+          </div>
+          <div style="min-width:75px; text-align:right; font-weight:700;">
+            ${fmtBRL(sub)}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('total-pedido').innerText = fmtBRL(total);
+    document.getElementById('total-unid-prod').innerText = totalUnid + ' und';
+  }
+
+  async function salvarEncomenda() {
+    if (!carrinho.length) return alert('Adicione pelo menos um item à encomenda!');
+
+    const btn = document.getElementById('btn-salvar');
+    btn.disabled = true;
+    btn.innerText = 'Salvando...';
+
+    const payload = {
+      cliente: document.getElementById('cli-nome').value,
+      telefone: document.getElementById('cli-telefone').value,
+      dataEntrega: document.getElementById('cli-data').value,
+      horarioEntrega: document.getElementById('cli-hora').value || 'A confirmar',
+      observacoes: document.getElementById('cli-obs').value,
+      formaPagamento: document.getElementById('pag-forma').value,
+      statusPagamento: document.getElementById('pag-status').value,
+      itens: carrinho
+    };
+
+    try {
+      const res = await chamarAPI('registrarEncomenda', payload);
+      if (res && res.sucesso) {
+        alert(`Encomenda ${res.id} registrada com sucesso!`);
+        carrinho = [];
+        renderCarrinho();
+        document.getElementById('cli-nome').value = '';
+        document.getElementById('cli-telefone').value = '';
+        document.getElementById('cli-obs').value = '';
+        voltarPasso1();
+        carregarPedidos();
+      } else {
+        alert(res?.mensagem || 'Não foi possível registrar a encomenda.');
+      }
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = 'Finalizar Encomenda';
+    }
+  }
+
+  async function carregarPedidos() {
+    try {
+      const lista = await chamarAPI('obterDadosCompletos');
+      pedidosCache = Array.isArray(lista) ? lista : [];
+      renderEncomendas();
+      renderFinanceiro();
+      renderProducao();
+    } catch (_) {
+      renderEncomendas();
+      renderFinanceiro();
+      renderProducao();
+    }
+  }
+
+  function renderEncomendas() {
+    const busca = (document.getElementById('enc-busca')?.value || '').toLowerCase();
+    const dt = document.getElementById('enc-data')?.value || '';
+    const stPag = document.getElementById('enc-status-pag')?.value || '';
+
+    const filtrados = pedidosCache.filter(p => {
+      if (dt && p.dataEntrega !== dt) return false;
+      if (stPag && p.statusPagamento !== stPag) return false;
+      if (busca && !p.cliente.toLowerCase().includes(busca) && !p.id.toLowerCase().includes(busca)) return false;
+      return true;
+    });
+
+    const tbody = document.getElementById('tbody-encomendas');
+    if (!filtrados.length) {
+      tbody.innerHTML = '<tr><td colspan="8">Nenhuma encomenda encontrada.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtrados.map(p => {
+      const dataBr = p.dataEntrega ? p.dataEntrega.split('-').reverse().join('/') : '-';
+      const itensTxt = p.itens.map(i => `${i.qtd}x ${i.produto}`).join('<br>');
+      const badgeClass = p.statusPagamento === 'Pago' ? 'badge-pago' : 'badge-pend';
+      return `
+        <tr>
+          <td><strong>${p.id}</strong></td>
+          <td><strong>${p.cliente}</strong><br><small>${p.telefone || 'Sem telefone'}</small></td>
+          <td>${dataBr}<br><small>${p.horarioEntrega}</small></td>
+          <td>${itensTxt}</td>
+          <td>${p.formaPagamento}</td>
+          <td><span class="badge ${badgeClass}">${p.statusPagamento}</span></td>
+          <td><strong>${fmtBRL(p.total)}</strong></td>
+          <td><button class="btn btn-gold btn-sm" onclick="abrirModalEdicao('${p.id}')">Editar</button></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function abrirModalEdicao(idPedido) {
+    const ped = pedidosCache.find(p => p.id === idPedido);
+    if (!ped) return;
+
+    pedidoEmEdicao = ped;
+    itensModificadosNaEdicao = false;
+    itensEdicao = ped.itens.map(i => ({
+      codigo: i.codigo,
+      nome: i.produto,
+      preco: Number(i.precoUnit) || 0,
+      fator: Number(i.fator) || 1,
+      qtd: Number(i.qtd) || 1
+    }));
+
+    document.getElementById('edit-id-label').innerText = `(${ped.id})`;
+    document.getElementById('edit-cliente').value = ped.cliente;
+    document.getElementById('edit-telefone').value = ped.telefone;
+    document.getElementById('edit-data').value = ped.dataEntrega;
+    document.getElementById('edit-hora').value = ped.horarioEntrega;
+    document.getElementById('edit-forma').value = ped.formaPagamento || 'PIX Chave';
+    document.getElementById('edit-status-pag').value = ped.statusPagamento || 'Pago';
+    document.getElementById('edit-obs').value = ped.observacoes || '';
+
+    const avisoPago = document.getElementById('edit-aviso-pago');
+    if ((ped.statusPagamento || '').toLowerCase() === 'pago') {
+      avisoPago.classList.remove('hidden');
+    } else {
+      avisoPago.classList.add('hidden');
+    }
+
+    renderItensEdicao();
+    document.getElementById('modal-editar').classList.remove('hidden');
+  }
+
+  function fecharModalEdicao() {
+    document.getElementById('modal-editar').classList.add('hidden');
+    pedidoEmEdicao = null;
+    itensEdicao = [];
+    itensModificadosNaEdicao = false;
+  }
+
+  function confirmarAlteracaoItensSePago() {
+    const statusAtual = document.getElementById('edit-status-pag').value;
+    if (statusAtual === 'Pago') {
+      return confirm(
+        'Esta encomenda já está paga, tenha em mente que alterar os itens, o valor pode mudar. Tem certeza disso?'
+      );
+    }
+    return true;
+  }
+
+  function adicionarItemEdicao() {
+    if (!confirmarAlteracaoItensSePago()) return;
+    const idx = parseInt(document.getElementById('edit-add-prod').value, 10);
+    const p = produtos[idx];
+    if (!p) return;
+
+    const existente = itensEdicao.find(i => i.codigo === p.codigo);
+    if (existente) existente.qtd++;
+    else itensEdicao.push({ codigo: p.codigo, nome: p.nome, preco: p.preco, fator: p.fator, qtd: 1 });
+
+    itensModificadosNaEdicao = true;
+    renderItensEdicao();
+  }
+
+  function alterarQtdEdicao(idx, delta) {
+    if (!itensEdicao[idx]) return;
+    if (!confirmarAlteracaoItensSePago()) return;
+
+    itensEdicao[idx].qtd += delta;
+    if (itensEdicao[idx].qtd <= 0) itensEdicao.splice(idx, 1);
+
+    itensModificadosNaEdicao = true;
+    renderItensEdicao();
+  }
+
+  function renderItensEdicao() {
+    const box = document.getElementById('edit-lista-itens');
+    if (!itensEdicao.length) {
+      box.innerHTML = '<p style="color:var(--vinho); font-size:13px;">Nenhum item na encomenda.</p>';
+      document.getElementById('edit-total-display').innerText = 'R$ 0,00';
+      return;
+    }
+
+    let total = 0;
+    box.innerHTML = itensEdicao.map((item, idx) => {
+      const sub = item.preco * item.qtd;
+      total += sub;
+      return `
+        <div class="cart-item">
+          <div style="flex:1;">
+            <strong>${item.nome}</strong><br>
+            <small style="color:var(--cinza);">${fmtBRL(item.preco)} cada</small>
+          </div>
+          <div class="qty-box">
+            <button type="button" class="qty-btn" onclick="alterarQtdEdicao(${idx}, -1)">-</button>
+            <strong>${item.qtd}</strong>
+            <button type="button" class="qty-btn" onclick="alterarQtdEdicao(${idx}, 1)">+</button>
+          </div>
+          <div style="min-width:85px; text-align:right; font-weight:700;">
+            ${fmtBRL(sub)}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('edit-total-display').innerText = fmtBRL(total);
+  }
+
+  async function salvarEdicaoEncomenda() {
+    if (!pedidoEmEdicao) return;
+    if (!itensEdicao.length) return alert('A encomenda precisa ter ao menos 1 item.');
+
+    const cliente = document.getElementById('edit-cliente').value.trim();
+    const dataEntrega = document.getElementById('edit-data').value;
+    if (!cliente) return alert('Informe o nome do cliente.');
+    if (!dataEntrega) return alert('Informe a data de entrega.');
+
+    const statusPag = document.getElementById('edit-status-pag').value;
+    if (itensModificadosNaEdicao && statusPag === 'Pago') {
+      const ok = confirm(
+        'Esta encomenda já está paga, tenha em mente que alterar os itens, o valor pode mudar. Tem certeza disso?'
+      );
+      if (!ok) return;
+    }
+
+    const btn = document.getElementById('btn-salvar-edicao');
+    btn.disabled = true;
+    btn.innerText = 'Salvando...';
+
+    const payload = {
+      id: pedidoEmEdicao.id,
+      cliente: cliente,
+      telefone: document.getElementById('edit-telefone').value.trim(),
+      dataEntrega: dataEntrega,
+      horarioEntrega: document.getElementById('edit-hora').value.trim() || 'A confirmar',
+      formaPagamento: document.getElementById('edit-forma').value,
+      statusPagamento: statusPag,
+      statusEntrega: pedidoEmEdicao.statusEntrega || 'Pendente',
+      observacoes: document.getElementById('edit-obs').value.trim(),
+      itens: itensEdicao
+    };
+
+    try {
+      const res = await chamarAPI('atualizarEncomendaCompleta', payload);
+      if (res && res.sucesso) {
+        alert(`Encomenda ${res.id} atualizada com sucesso! Novo total: ${fmtBRL(res.total)}`);
+        fecharModalEdicao();
+        carregarPedidos();
+      } else {
+        alert(res?.mensagem || 'Não foi possível atualizar a encomenda.');
+      }
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = 'Salvar Alterações';
+    }
+  }
+
+  function getPedidosFiltradosFin() {
+    const dtIni = document.getElementById('fin-dt-ini').value;
+    const dtFim = document.getElementById('fin-dt-fim').value;
+    const forma = document.getElementById('fin-forma').value;
+    const status = document.getElementById('fin-status').value;
+    const cli = document.getElementById('fin-cliente').value.toLowerCase();
+
+    return pedidosCache.filter(p => {
+      if (dtIni && p.dataEntrega < dtIni) return false;
+      if (dtFim && p.dataEntrega > dtFim) return false;
+      if (forma && p.formaPagamento !== forma) return false;
+      if (status && p.statusPagamento !== status) return false;
+      if (cli && !p.cliente.toLowerCase().includes(cli)) return false;
+      return true;
+    });
+  }
+
+  function limparFiltrosFin() {
+    document.getElementById('fin-dt-ini').value = '';
+    document.getElementById('fin-dt-fim').value = '';
+    document.getElementById('fin-forma').value = '';
+    document.getElementById('fin-status').value = '';
+    document.getElementById('fin-cliente').value = '';
+    renderFinanceiro();
+  }
+
+  function renderFinanceiro() {
+    const lista = getPedidosFiltradosFin();
+    let total = 0, pixChave = 0, pixLink = 0, credLink = 0;
+
+    lista.forEach(p => {
+      total += p.total;
+      if (p.formaPagamento === 'PIX Chave') pixChave += p.total;
+      if (p.formaPagamento === 'PIX Link') pixLink += p.total;
+      if (p.formaPagamento === 'Crédito Link') credLink += p.total;
+    });
+
+    const ticket = lista.length ? (total / lista.length) : 0;
+    document.getElementById('kpi-total').innerText = fmtBRL(total);
+    document.getElementById('kpi-pix-chave').innerText = fmtBRL(pixChave);
+    document.getElementById('kpi-pix-link').innerText = fmtBRL(pixLink);
+    document.getElementById('kpi-cred-link').innerText = fmtBRL(credLink);
+    document.getElementById('kpi-qtd').innerText = `${lista.length} | ${fmtBRL(ticket)}`;
+
+    const tbody = document.getElementById('tbody-financeiro');
+    if (!lista.length) {
+      tbody.innerHTML = '<tr><td colspan="7">Nenhuma venda encontrada para os filtros selecionados.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = lista.map(p => {
+      const dataBr = p.dataEntrega ? p.dataEntrega.split('-').reverse().join('/') : '-';
+      const itensTxt = p.itens.map(i => `${i.qtd}x ${i.produto}`).join('; ');
+      const badgeClass = p.statusPagamento === 'Pago' ? 'badge-pago' : 'badge-pend';
+      return `
+        <tr>
+          <td><strong>${p.id}</strong></td>
+          <td>${p.cliente}<br><small>${p.telefone}</small></td>
+          <td>${dataBr}<br><small>${p.horarioEntrega}</small></td>
+          <td>${itensTxt}</td>
+          <td>${p.formaPagamento}</td>
+          <td>
+            <span class="badge ${badgeClass}">${p.statusPagamento}</span>
+            ${p.statusPagamento !== 'Pago' ? `<br><button class="btn btn-outline btn-sm no-print" style="margin-top:4px;" onclick="marcarPago('${p.id}')">Marcar Pago</button>` : ''}
+          </td>
+          <td><strong>${fmtBRL(p.total)}</strong></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  async function marcarPago(idPedido) {
+    await chamarAPI('atualizarStatusPedido', { idPedido, campo: 'pagamento', novoValor: 'Pago' });
+    carregarPedidos();
+  }
+
+  function getPedidosFiltradosProd() {
+    const dt = document.getElementById('prod-data').value;
+    const st = document.getElementById('prod-status').value;
+    return pedidosCache.filter(p => {
+      if (dt && p.dataEntrega !== dt) return false;
+      if (st && p.statusEntrega !== st) return false;
+      return true;
+    }).sort((a, b) => (a.dataEntrega + a.horarioEntrega).localeCompare(b.dataEntrega + b.horarioEntrega));
+  }
+
+  function renderProducao() {
+    const lista = getPedidosFiltradosProd();
+    const mapaProd = {};
+
+    lista.forEach(p => {
+      p.itens.forEach(item => {
+        const base = item.produtoBase || item.produto;
+        if (!mapaProd[base]) {
+          mapaProd[base] = { totalUnid: 0, origem: {} };
+        }
+        mapaProd[base].totalUnid += Number(item.totalUnidadesProducao || (item.qtd * (item.fator || 1)));
+        mapaProd[base].origem[item.produto] = (mapaProd[base].origem[item.produto] || 0) + item.qtd;
+      });
+    });
+
+    const tbodyCons = document.getElementById('tbody-prod-consolidado');
+    const chaves = Object.keys(mapaProd).sort();
+    if (!chaves.length) {
+      tbodyCons.innerHTML = '<tr><td colspan="3">Nenhum item para produzir na data selecionada.</td></tr>';
+    } else {
+      tbodyCons.innerHTML = chaves.map(base => {
+        const det = Object.entries(mapaProd[base].origem)
+          .map(([nome, q]) => `${q}x ${nome}`)
+          .join(' + ');
+        return `
+          <tr>
+            <td><strong>${base}</strong></td>
+            <td>${det}</td>
+            <td style="text-align:right; font-size:16px; color:var(--azul);"><strong>${mapaProd[base].totalUnid} und</strong></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    const tbodyPed = document.getElementById('tbody-prod-pedidos');
+    if (!lista.length) {
+      tbodyPed.innerHTML = '<tr><td colspan="6">Nenhuma entrega programada para este filtro.</td></tr>';
+    } else {
+      tbodyPed.innerHTML = lista.map(p => {
+        const dataBr = p.dataEntrega ? p.dataEntrega.split('-').reverse().join('/') : '-';
+        const itensTxt = p.itens.map(i => `• ${i.qtd}x ${i.produto} (${i.totalUnidadesProducao} und)`).join('<br>');
+        const stBadge = p.statusEntrega === 'Entregue' ? 'badge-pago' : 'badge-ent';
+        return `
+          <tr>
+            <td><strong>${dataBr}</strong><br>${p.horarioEntrega}</td>
+            <td><strong>${p.cliente}</strong><br><small>${p.telefone}</small></td>
+            <td>${itensTxt}</td>
+            <td>${p.formaPagamento}<br><small>${p.statusPagamento}</small></td>
+            <td>${p.observacoes || '-'}</td>
+            <td class="no-print">
+              <span class="badge ${stBadge}">${p.statusEntrega}</span>
+              ${p.statusEntrega !== 'Entregue' ? `<br><button class="btn btn-outline btn-sm" style="margin-top:4px;" onclick="marcarEntregue('${p.id}')">Concluir</button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+  }
+
+  async function marcarEntregue(idPedido) {
+    await chamarAPI('atualizarStatusPedido', { idPedido, campo: 'entrega', novoValor: 'Entregue' });
+    carregarPedidos();
+  }
+
+  function exportarCSVFinanceiro() {
+    const lista = getPedidosFiltradosFin();
+    let csv = 'Pedido;Cliente;Telefone;Data_Entrega;Horario;Itens;Forma_Pagamento;Status_Pagamento;Total\n';
+    lista.forEach(p => {
+      const itens = p.itens.map(i => `${i.qtd}x ${i.produto}`).join(' | ');
+      csv += `${p.id};"${p.cliente}";"${p.telefone}";${p.dataEntrega};"${p.horarioEntrega}";"${itens}";${p.formaPagamento};${p.statusPagamento};${p.total.toFixed(2).replace('.', ',')}\n`;
+    });
+    baixarArquivoCSV(csv, 'Relatorio_Financeiro_Natal_2026.csv');
+  }
+
+  function exportarCSVProducao() {
+    const lista = getPedidosFiltradosProd();
+    const dt = document.getElementById('prod-data').value || 'Todas_Datas';
+    let csv = 'Data_Entrega;Horario;Cliente;Telefone;Produto_Vendido;Qtd_Vendida;Produto_Base_Producao;Total_Unidades_Producao;Observacoes\n';
+    lista.forEach(p => {
+      p.itens.forEach(i => {
+        csv += `${p.dataEntrega};"${p.horarioEntrega}";"${p.cliente}";"${p.telefone}";"${i.produto}";${i.qtd};"${i.produtoBase}";${i.totalUnidadesProducao};"${p.observacoes}"\n`;
+      });
+    });
+    baixarArquivoCSV(csv, `Programa_Producao_${dt}.csv`);
+  }
+
+  function baixarArquivoCSV(conteudo, nomeArquivo) {
+    const blob = new Blob(['\uFEFF' + conteudo], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = nomeArquivo;
+    link.click();
+  }
+
+  function fmtBRL(val) {
+    return 'R$ ' + Number(val || 0).toFixed(2).replace('.', ',');
+  }
+</script>
+</body>
+</html>
