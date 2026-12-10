@@ -65,6 +65,7 @@
       transition: 0.2s;
     }
     .nav-btn.active { background: var(--azul); border-color: var(--azul); color: #FFF; }
+    .nav-btn.active-verde { background: var(--verde); border-color: var(--verde); color: #FFF; }
 
     .container { max-width: 1180px; margin: 18px auto; padding: 0 14px 40px; }
     .screen { display: none; }
@@ -106,6 +107,7 @@
     .btn-gold { background: var(--dourado); color: #FFF; }
     .btn-gold:hover { background: var(--dourado-escuro); }
     .btn-green { background: var(--verde); color: #FFF; }
+    .btn-green:hover { background: #1B5E20; }
     .btn-outline { background: #FFF; border: 1px solid var(--borda); color: var(--texto); }
     .btn-sm { padding: 6px 10px; font-size: 12px; }
 
@@ -135,7 +137,7 @@
       background: #F5EFE6; font-weight: 800; cursor: pointer;
     }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .kpi-card {
       background: var(--branco); border: 1px solid var(--borda);
       border-left: 5px solid var(--dourado); border-radius: 10px; padding: 14px;
@@ -143,11 +145,11 @@
     .kpi-card.azul { border-left-color: var(--azul); }
     .kpi-card.verde { border-left-color: var(--verde); }
     .kpi-label { font-size: 12px; color: var(--cinza); font-weight: 600; }
-    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 4px; }
+    .kpi-val { font-size: 19px; font-weight: 800; margin-top: 4px; }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid var(--borda); text-align: left; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--borda); text-align: left; vertical-align: top; }
     th { background: #F6EFE6; color: var(--azul); font-weight: 700; }
     tr:hover { background: #FCF9F4; }
 
@@ -205,11 +207,13 @@
     <button class="nav-btn" onclick="trocarTela('encomendas', this)">Encomendas</button>
     <button class="nav-btn" onclick="trocarTela('financeiro', this)">Financeiro</button>
     <button class="nav-btn" onclick="trocarTela('producao', this)">Produção</button>
+    <button class="nav-btn" onclick="trocarTela('concluidos', this)">Concluídos</button>
   </nav>
 </header>
 
 <div class="container">
 
+  <!-- TELA 1: NOVA ENCOMENDA -->
   <div id="screen-pdv" class="screen active">
     <div class="stepper">
       <div id="pill-step1" class="step-pill active">1. Dados do Cliente e Entrega</div>
@@ -287,9 +291,21 @@
             <div>
               <label>Forma de Pagamento *</label>
               <select id="pag-forma">
-                <option value="PIX Chave">PIX Chave</option>
-                <option value="PIX Link">PIX Link</option>
-                <option value="Crédito Link">Crédito Link</option>
+                <optgroup label="Online / Remoto">
+                  <option value="PIX Chave">PIX Chave</option>
+                  <option value="PIX Link">PIX Link</option>
+                  <option value="Crédito Link">Crédito Link</option>
+                </optgroup>
+                <optgroup label="Venda Presencial">
+                  <option value="Pres. DINHEIRO">Pres. DINHEIRO</option>
+                  <option value="Pres. PIX">Pres. PIX</option>
+                  <option value="Pres. CRT CIELO VISA ELETR">Pres. CRT CIELO VISA ELETR</option>
+                  <option value="Pres. CRT CIELO MASTER D">Pres. CRT CIELO MASTER D</option>
+                  <option value="Pres. CRT CIELO VISA C">Pres. CRT CIELO VISA C</option>
+                  <option value="Pres. CRT CIELO MASTER C">Pres. CRT CIELO MASTER C</option>
+                  <option value="Pres. CRT CIELO ELO C">Pres. CRT CIELO ELO C</option>
+                  <option value="Pres. CRT CIELO AMEX C">Pres. CRT CIELO AMEX C</option>
+                </optgroup>
               </select>
             </div>
             <div>
@@ -310,6 +326,7 @@
     </div>
   </div>
 
+  <!-- TELA 2: ENCOMENDAS REGISTRADAS -->
   <div id="screen-encomendas" class="screen">
     <div class="card">
       <h2>Encomendas Já Registradas</h2>
@@ -338,7 +355,8 @@
             <tr>
               <th>Pedido</th>
               <th>Cliente / Telefone</th>
-              <th>Data / Horário</th>
+              <th>Data</th>
+              <th>Horário</th>
               <th>Itens</th>
               <th>Pagamento</th>
               <th>Status</th>
@@ -352,6 +370,7 @@
     </div>
   </div>
 
+  <!-- TELA 3: FINANCEIRO -->
   <div id="screen-financeiro" class="screen">
     <div class="card no-print">
       <h2>Filtros Financeiros</h2>
@@ -368,9 +387,21 @@
           <label>Forma de Pagamento</label>
           <select id="fin-forma" onchange="renderFinanceiro()">
             <option value="">Todas</option>
-            <option value="PIX Chave">PIX Chave</option>
-            <option value="PIX Link">PIX Link</option>
-            <option value="Crédito Link">Crédito Link</option>
+            <optgroup label="Online / Remoto">
+              <option value="PIX Chave">PIX Chave</option>
+              <option value="PIX Link">PIX Link</option>
+              <option value="Crédito Link">Crédito Link</option>
+            </optgroup>
+            <optgroup label="Venda Presencial">
+              <option value="Pres. DINHEIRO">Pres. DINHEIRO</option>
+              <option value="Pres. PIX">Pres. PIX</option>
+              <option value="Pres. CRT CIELO VISA ELETR">Pres. CRT CIELO VISA ELETR</option>
+              <option value="Pres. CRT CIELO MASTER D">Pres. CRT CIELO MASTER D</option>
+              <option value="Pres. CRT CIELO VISA C">Pres. CRT CIELO VISA C</option>
+              <option value="Pres. CRT CIELO MASTER C">Pres. CRT CIELO MASTER C</option>
+              <option value="Pres. CRT CIELO ELO C">Pres. CRT CIELO ELO C</option>
+              <option value="Pres. CRT CIELO AMEX C">Pres. CRT CIELO AMEX C</option>
+            </optgroup>
           </select>
         </div>
         <div>
@@ -410,6 +441,10 @@
         <div class="kpi-label">Crédito Link</div>
         <div class="kpi-val" id="kpi-cred-link">R$ 0,00</div>
       </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Vendas Presenciais (Pres.)</div>
+        <div class="kpi-val" id="kpi-presencial">R$ 0,00</div>
+      </div>
       <div class="kpi-card verde">
         <div class="kpi-label">Qtd. Encomendas / Ticket Médio</div>
         <div class="kpi-val" id="kpi-qtd">0 | R$ 0,00</div>
@@ -424,7 +459,8 @@
             <tr>
               <th>Pedido</th>
               <th>Cliente / Telefone</th>
-              <th>Entrega</th>
+              <th>Data</th>
+              <th>Horário</th>
               <th>Itens</th>
               <th>Pagamento</th>
               <th>Status</th>
@@ -437,24 +473,21 @@
     </div>
   </div>
 
+  <!-- TELA 4: PRODUÇÃO (APENAS PENDENTES) -->
   <div id="screen-producao" class="screen">
     <div class="card no-print">
-      <h2>Programa de Produção & Entregas</h2>
+      <h2>Programa de Produção & Entregas Pendentes</h2>
       <div class="grid-3">
         <div>
-          <label>Filtrar Data de Produção / Entrega</label>
-          <input type="date" id="prod-data" value="2026-12-24" onchange="renderProducao()" />
+          <label>Data Produção / Entrega (Início)</label>
+          <input type="date" id="prod-dt-ini" value="2026-12-24" onchange="renderProducao()" />
         </div>
         <div>
-          <label>Status de Entrega</label>
-          <select id="prod-status" onchange="renderProducao()">
-            <option value="">Todos os pedidos</option>
-            <option value="Pendente">Apenas Pendentes</option>
-            <option value="Entregue">Apenas Entregues</option>
-          </select>
+          <label>Data Produção / Entrega (Fim)</label>
+          <input type="date" id="prod-dt-fim" value="2026-12-24" onchange="renderProducao()" />
         </div>
-        <div style="display:flex; align-items:flex-end; gap:6px;">
-          <button class="btn btn-outline btn-sm" onclick="document.getElementById('prod-data').value=''; renderProducao();">Todas</button>
+        <div style="display:flex; align-items:flex-end; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="limparDatasProducao()">Todas as Datas</button>
           <button class="btn btn-primary btn-sm" onclick="exportarCSVProducao()">CSV</button>
           <button class="btn btn-gold btn-sm" onclick="window.print()">PDF</button>
         </div>
@@ -462,7 +495,7 @@
     </div>
 
     <div class="card">
-      <h2>1. Ordem de Produção Consolidada (Com Conversão de Kits em Unidades)</h2>
+      <h2>1. Ordem de Produção Consolidada (Pedidos Pendentes no Período)</h2>
       <div class="table-wrap">
         <table>
           <thead>
@@ -478,17 +511,18 @@
     </div>
 
     <div class="card">
-      <h2>2. Cronograma de Entregas / Retiradas por Cliente</h2>
+      <h2>2. Cronograma de Entregas / Retiradas Pendentes</h2>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Data / Horário</th>
+              <th>Data</th>
+              <th>Horário</th>
               <th>Cliente & Telefone</th>
               <th>Itens do Pedido</th>
               <th>Pagamento</th>
               <th>Observações</th>
-              <th class="no-print">Entrega</th>
+              <th class="no-print">Ação</th>
             </tr>
           </thead>
           <tbody id="tbody-prod-pedidos"></tbody>
@@ -497,8 +531,48 @@
     </div>
   </div>
 
+  <!-- TELA 5: CONCLUÍDOS -->
+  <div id="screen-concluidos" class="screen">
+    <div class="card">
+      <h2>Pedidos Concluídos / Entregues</h2>
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div>
+          <label>Buscar Cliente ou Código</label>
+          <input type="text" id="conc-busca" placeholder="Ex: Maria ou NAT-IMP-01" oninput="renderConcluidos()" />
+        </div>
+        <div>
+          <label>Data Entrega (Início)</label>
+          <input type="date" id="conc-dt-ini" onchange="renderConcluidos()" />
+        </div>
+        <div>
+          <label>Data Entrega (Fim)</label>
+          <input type="date" id="conc-dt-fim" onchange="renderConcluidos()" />
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pedido</th>
+              <th>Data</th>
+              <th>Horário</th>
+              <th>Cliente & Telefone</th>
+              <th>Itens Entregues</th>
+              <th>Pagamento</th>
+              <th>Observações</th>
+              <th class="no-print">Status</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-concluidos"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
 </div>
 
+<!-- MODAL EDITAR ENCOMENDA -->
 <div id="modal-editar" class="modal-backdrop hidden">
   <div class="modal-box">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--borda); padding-bottom:10px; margin-bottom:14px;">
@@ -530,9 +604,21 @@
       <div>
         <label>Forma de Pagamento</label>
         <select id="edit-forma">
-          <option value="PIX Chave">PIX Chave</option>
-          <option value="PIX Link">PIX Link</option>
-          <option value="Crédito Link">Crédito Link</option>
+          <optgroup label="Online / Remoto">
+            <option value="PIX Chave">PIX Chave</option>
+            <option value="PIX Link">PIX Link</option>
+            <option value="Crédito Link">Crédito Link</option>
+          </optgroup>
+          <optgroup label="Venda Presencial">
+            <option value="Pres. DINHEIRO">Pres. DINHEIRO</option>
+            <option value="Pres. PIX">Pres. PIX</option>
+            <option value="Pres. CRT CIELO VISA ELETR">Pres. CRT CIELO VISA ELETR</option>
+            <option value="Pres. CRT CIELO MASTER D">Pres. CRT CIELO MASTER D</option>
+            <option value="Pres. CRT CIELO VISA C">Pres. CRT CIELO VISA C</option>
+            <option value="Pres. CRT CIELO MASTER C">Pres. CRT CIELO MASTER C</option>
+            <option value="Pres. CRT CIELO ELO C">Pres. CRT CIELO ELO C</option>
+            <option value="Pres. CRT CIELO AMEX C">Pres. CRT CIELO AMEX C</option>
+          </optgroup>
         </select>
       </div>
       <div>
@@ -572,8 +658,7 @@
 </div>
 
 <script>
-  // Substitua pela URL /exec do seu Web App do Google Apps Script no Passo 3
-const API_URL = 'https://script.google.com/macros/s/AKfycbzJMp9DHE_tEucAyX9h14pchGOQQNKLXAt8p5xZn-5MDKoSdR0Oz-AKyBKCpTuiDoa9/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbzJMp9DHE_tEucAyX9h14pchGOQQNKLXAt8p5xZn-5MDKoSdR0Oz-AKyBKCpTuiDoa9/exec';
 
   let produtos = [];
   let carrinho = [];
@@ -582,6 +667,33 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzJMp9DHE_tEucAyX9h14pc
   let pedidoEmEdicao = null;
   let itensEdicao = [];
   let itensModificadosNaEdicao = false;
+
+  // Limpa strings antigas como "Sat Dec 30 1899 09:30:00 GMT-0234..."
+  function limparHorario(valor) {
+    if (!valor) return 'A confirmar';
+    const str = String(valor).trim();
+    if (!str) return 'A confirmar';
+    const match = str.match(/(\d{2}:\d{2})(?::\d{2})?/);
+    if (match && (str.includes('1899') || str.includes('GMT'))) {
+      return match[1];
+    }
+    return str;
+  }
+
+  // Ordenação cronológica crescente por Data e Horário ("A confirmar" vai pro fim do dia)
+  function compararDataHora(a, b) {
+    const dtA = a.dataEntrega || '9999-12-31';
+    const dtB = b.dataEntrega || '9999-12-31';
+    if (dtA !== dtB) return dtA.localeCompare(dtB);
+
+    const hA = limparHorario(a.horarioEntrega);
+    const hB = limparHorario(b.horarioEntrega);
+    const ordA = /^\d{2}:\d{2}/.test(hA) ? hA : '99:99';
+    const ordB = /^\d{2}:\d{2}/.test(hB) ? hB : '99:99';
+    if (ordA !== ordB) return ordA.localeCompare(ordB);
+
+    return String(a.id).localeCompare(String(b.id));
+  }
 
   async function chamarAPI(acao, payload = {}) {
     if (!API_URL || API_URL.startsWith('COLE_AQUI')) {
@@ -609,11 +721,13 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzJMp9DHE_tEucAyX9h14pc
 
   function trocarTela(tela, btn) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active', 'active-verde'));
     document.getElementById('screen-' + tela).classList.add('active');
-    if (btn) btn.classList.add('active');
+    if (btn) {
+      btn.classList.add(tela === 'concluidos' ? 'active-verde' : 'active');
+    }
 
-    if (tela === 'encomendas' || tela === 'financeiro' || tela === 'producao') {
+    if (tela === 'encomendas' || tela === 'financeiro' || tela === 'producao' || tela === 'concluidos') {
       carregarPedidos();
     }
   }
@@ -687,7 +801,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzJMp9DHE_tEucAyX9h14pc
 
     const dataBr = data.split('-').reverse().join('/');
     document.getElementById('info-cliente-resumo').innerHTML =
-      `<strong>Cliente:</strong> ${nome} (${tel}) &nbsp;|&nbsp; <strong>Entrega:</strong> ${dataBr} às ${hora}`;
+      `<strong>Cliente:</strong> ${nome} (${tel}) &nbsp;|&nbsp; <strong>Data:</strong> ${dataBr} &nbsp;|&nbsp; <strong>Horário:</strong> ${hora}`;
 
     document.getElementById('pdv-step1').classList.add('hidden');
     document.getElementById('pdv-step2').classList.remove('hidden');
@@ -800,44 +914,50 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzJMp9DHE_tEucAyX9h14pc
   async function carregarPedidos() {
     try {
       const lista = await chamarAPI('obterDadosCompletos');
-      pedidosCache = Array.isArray(lista) ? lista : [];
-      renderEncomendas();
-      renderFinanceiro();
-      renderProducao();
+      pedidosCache = Array.isArray(lista)
+        ? lista.map(p => ({ ...p, horarioEntrega: limparHorario(p.horarioEntrega) }))
+        : [];
     } catch (_) {
-      renderEncomendas();
-      renderFinanceiro();
-      renderProducao();
+      // mantém cache atual caso haja oscilação
     }
+    renderEncomendas();
+    renderFinanceiro();
+    renderProducao();
+    renderConcluidos();
   }
 
+  // TELA ENCOMENDAS (ordenada por Data e Horário)
   function renderEncomendas() {
     const busca = (document.getElementById('enc-busca')?.value || '').toLowerCase();
     const dt = document.getElementById('enc-data')?.value || '';
     const stPag = document.getElementById('enc-status-pag')?.value || '';
 
-    const filtrados = pedidosCache.filter(p => {
-      if (dt && p.dataEntrega !== dt) return false;
-      if (stPag && p.statusPagamento !== stPag) return false;
-      if (busca && !p.cliente.toLowerCase().includes(busca) && !p.id.toLowerCase().includes(busca)) return false;
-      return true;
-    });
+    const filtrados = pedidosCache
+      .filter(p => {
+        if (dt && p.dataEntrega !== dt) return false;
+        if (stPag && p.statusPagamento !== stPag) return false;
+        if (busca && !p.cliente.toLowerCase().includes(busca) && !p.id.toLowerCase().includes(busca)) return false;
+        return true;
+      })
+      .sort(compararDataHora);
 
     const tbody = document.getElementById('tbody-encomendas');
     if (!filtrados.length) {
-      tbody.innerHTML = '<tr><td colspan="8">Nenhuma encomenda encontrada.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="9">Nenhuma encomenda encontrada.</td></tr>';
       return;
     }
 
     tbody.innerHTML = filtrados.map(p => {
       const dataBr = p.dataEntrega ? p.dataEntrega.split('-').reverse().join('/') : '-';
+      const horaLimpa = limparHorario(p.horarioEntrega);
       const itensTxt = p.itens.map(i => `${i.qtd}x ${i.produto}`).join('<br>');
       const badgeClass = p.statusPagamento === 'Pago' ? 'badge-pago' : 'badge-pend';
       return `
         <tr>
           <td><strong>${p.id}</strong></td>
           <td><strong>${p.cliente}</strong><br><small>${p.telefone || 'Sem telefone'}</small></td>
-          <td>${dataBr}<br><small>${p.horarioEntrega}</small></td>
+          <td><strong>${dataBr}</strong></td>
+          <td>${horaLimpa}</td>
           <td>${itensTxt}</td>
           <td>${p.formaPagamento}</td>
           <td><span class="badge ${badgeClass}">${p.statusPagamento}</span></td>
@@ -866,8 +986,18 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzJMp9DHE_tEucAyX9h14pc
     document.getElementById('edit-cliente').value = ped.cliente;
     document.getElementById('edit-telefone').value = ped.telefone;
     document.getElementById('edit-data').value = ped.dataEntrega;
-    document.getElementById('edit-hora').value = ped.horarioEntrega;
-    document.getElementById('edit-forma').value = ped.formaPagamento || 'PIX Chave';
+    document.getElementById('edit-hora').value = limparHorario(ped.horarioEntrega);
+
+    const selForma = document.getElementById('edit-forma');
+    const formaAtual = ped.formaPagamento || 'PIX Chave';
+    if (![...selForma.options].some(o => o.value === formaAtual)) {
+      const opt = document.createElement('option');
+      opt.value = formaAtual;
+      opt.textContent = formaAtual;
+      selForma.appendChild(opt);
+    }
+    selForma.value = formaAtual;
+
     document.getElementById('edit-status-pag').value = ped.statusPagamento || 'Pago';
     document.getElementById('edit-obs').value = ped.observacoes || '';
 
@@ -983,7 +1113,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzJMp9DHE_tEucAyX9h14pc
       cliente: cliente,
       telefone: document.getElementById('edit-telefone').value.trim(),
       dataEntrega: dataEntrega,
-      horarioEntrega: document.getElementById('edit-hora').value.trim() || 'A confirmar',
+      horarioEntrega: limparHorario(document.getElementById('edit-hora').value),
       formaPagamento: document.getElementById('edit-forma').value,
       statusPagamento: statusPag,
       statusEntrega: pedidoEmEdicao.statusEntrega || 'Pendente',
@@ -1008,6 +1138,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzJMp9DHE_tEucAyX9h14pc
     }
   }
 
+  // TELA FINANCEIRO
   function getPedidosFiltradosFin() {
     const dtIni = document.getElementById('fin-dt-ini').value;
     const dtFim = document.getElementById('fin-dt-fim').value;
@@ -1015,14 +1146,16 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzJMp9DHE_tEucAyX9h14pc
     const status = document.getElementById('fin-status').value;
     const cli = document.getElementById('fin-cliente').value.toLowerCase();
 
-    return pedidosCache.filter(p => {
-      if (dtIni && p.dataEntrega < dtIni) return false;
-      if (dtFim && p.dataEntrega > dtFim) return false;
-      if (forma && p.formaPagamento !== forma) return false;
-      if (status && p.statusPagamento !== status) return false;
-      if (cli && !p.cliente.toLowerCase().includes(cli)) return false;
-      return true;
-    });
+    return pedidosCache
+      .filter(p => {
+        if (dtIni && p.dataEntrega < dtIni) return false;
+        if (dtFim && p.dataEntrega > dtFim) return false;
+        if (forma && p.formaPagamento !== forma) return false;
+        if (status && p.statusPagamento !== status) return false;
+        if (cli && !p.cliente.toLowerCase().includes(cli)) return false;
+        return true;
+      })
+      .sort(compararDataHora);
   }
 
   function limparFiltrosFin() {
@@ -1036,13 +1169,14 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzJMp9DHE_tEucAyX9h14pc
 
   function renderFinanceiro() {
     const lista = getPedidosFiltradosFin();
-    let total = 0, pixChave = 0, pixLink = 0, credLink = 0;
+    let total = 0, pixChave = 0, pixLink = 0, credLink = 0, presencial = 0;
 
     lista.forEach(p => {
       total += p.total;
       if (p.formaPagamento === 'PIX Chave') pixChave += p.total;
-      if (p.formaPagamento === 'PIX Link') pixLink += p.total;
-      if (p.formaPagamento === 'Crédito Link') credLink += p.total;
+      else if (p.formaPagamento === 'PIX Link') pixLink += p.total;
+      else if (p.formaPagamento === 'Crédito Link') credLink += p.total;
+      else if ((p.formaPagamento || '').startsWith('Pres.')) presencial += p.total;
     });
 
     const ticket = lista.length ? (total / lista.length) : 0;
@@ -1050,23 +1184,26 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzJMp9DHE_tEucAyX9h14pc
     document.getElementById('kpi-pix-chave').innerText = fmtBRL(pixChave);
     document.getElementById('kpi-pix-link').innerText = fmtBRL(pixLink);
     document.getElementById('kpi-cred-link').innerText = fmtBRL(credLink);
+    document.getElementById('kpi-presencial').innerText = fmtBRL(presencial);
     document.getElementById('kpi-qtd').innerText = `${lista.length} | ${fmtBRL(ticket)}`;
 
     const tbody = document.getElementById('tbody-financeiro');
     if (!lista.length) {
-      tbody.innerHTML = '<tr><td colspan="7">Nenhuma venda encontrada para os filtros selecionados.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8">Nenhuma venda encontrada para os filtros selecionados.</td></tr>';
       return;
     }
 
     tbody.innerHTML = lista.map(p => {
       const dataBr = p.dataEntrega ? p.dataEntrega.split('-').reverse().join('/') : '-';
+      const horaLimpa = limparHorario(p.horarioEntrega);
       const itensTxt = p.itens.map(i => `${i.qtd}x ${i.produto}`).join('; ');
       const badgeClass = p.statusPagamento === 'Pago' ? 'badge-pago' : 'badge-pend';
       return `
         <tr>
           <td><strong>${p.id}</strong></td>
           <td>${p.cliente}<br><small>${p.telefone}</small></td>
-          <td>${dataBr}<br><small>${p.horarioEntrega}</small></td>
+          <td><strong>${dataBr}</strong></td>
+          <td>${horaLimpa}</td>
           <td>${itensTxt}</td>
           <td>${p.formaPagamento}</td>
           <td>
@@ -1084,14 +1221,25 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzJMp9DHE_tEucAyX9h14pc
     carregarPedidos();
   }
 
+  // TELA PRODUÇÃO (APENAS PEDIDOS NÃO CONCLUÍDOS + FILTRO DATA INICIAL/FINAL + ORDENAÇÃO DATA/HORA)
+  function limparDatasProducao() {
+    document.getElementById('prod-dt-ini').value = '';
+    document.getElementById('prod-dt-fim').value = '';
+    renderProducao();
+  }
+
   function getPedidosFiltradosProd() {
-    const dt = document.getElementById('prod-data').value;
-    const st = document.getElementById('prod-status').value;
-    return pedidosCache.filter(p => {
-      if (dt && p.dataEntrega !== dt) return false;
-      if (st && p.statusEntrega !== st) return false;
-      return true;
-    }).sort((a, b) => (a.dataEntrega + a.horarioEntrega).localeCompare(b.dataEntrega + b.horarioEntrega));
+    const dtIni = document.getElementById('prod-dt-ini').value;
+    const dtFim = document.getElementById('prod-dt-fim').value;
+
+    return pedidosCache
+      .filter(p => {
+        if ((p.statusEntrega || 'Pendente') === 'Entregue') return false;
+        if (dtIni && p.dataEntrega < dtIni) return false;
+        if (dtFim && p.dataEntrega > dtFim) return false;
+        return true;
+      })
+      .sort(compararDataHora);
   }
 
   function renderProducao() {
@@ -1112,7 +1260,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzJMp9DHE_tEucAyX9h14pc
     const tbodyCons = document.getElementById('tbody-prod-consolidado');
     const chaves = Object.keys(mapaProd).sort();
     if (!chaves.length) {
-      tbodyCons.innerHTML = '<tr><td colspan="3">Nenhum item para produzir na data selecionada.</td></tr>';
+      tbodyCons.innerHTML = '<tr><td colspan="3">Nenhum item pendente para produzir no período selecionado.</td></tr>';
     } else {
       tbodyCons.innerHTML = chaves.map(base => {
         const det = Object.entries(mapaProd[base].origem)
@@ -1130,22 +1278,22 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzJMp9DHE_tEucAyX9h14pc
 
     const tbodyPed = document.getElementById('tbody-prod-pedidos');
     if (!lista.length) {
-      tbodyPed.innerHTML = '<tr><td colspan="6">Nenhuma entrega programada para este filtro.</td></tr>';
+      tbodyPed.innerHTML = '<tr><td colspan="7">Nenhuma entrega pendente programada para este período.</td></tr>';
     } else {
       tbodyPed.innerHTML = lista.map(p => {
         const dataBr = p.dataEntrega ? p.dataEntrega.split('-').reverse().join('/') : '-';
+        const horaLimpa = limparHorario(p.horarioEntrega);
         const itensTxt = p.itens.map(i => `• ${i.qtd}x ${i.produto} (${i.totalUnidadesProducao} und)`).join('<br>');
-        const stBadge = p.statusEntrega === 'Entregue' ? 'badge-pago' : 'badge-ent';
         return `
           <tr>
-            <td><strong>${dataBr}</strong><br>${p.horarioEntrega}</td>
-            <td><strong>${p.cliente}</strong><br><small>${p.telefone}</small></td>
+            <td><strong>${dataBr}</strong></td>
+            <td><strong>${horaLimpa}</strong></td>
+            <td><strong>${p.cliente}</strong><br><small>${p.telefone || 'Sem telefone'}</small></td>
             <td>${itensTxt}</td>
             <td>${p.formaPagamento}<br><small>${p.statusPagamento}</small></td>
             <td>${p.observacoes || '-'}</td>
             <td class="no-print">
-              <span class="badge ${stBadge}">${p.statusEntrega}</span>
-              ${p.statusEntrega !== 'Entregue' ? `<br><button class="btn btn-outline btn-sm" style="margin-top:4px;" onclick="marcarEntregue('${p.id}')">Concluir</button>` : ''}
+              <button class="btn btn-green btn-sm" onclick="marcarEntregue('${p.id}')">Concluir</button>
             </td>
           </tr>
         `;
@@ -1154,30 +1302,95 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzJMp9DHE_tEucAyX9h14pc
   }
 
   async function marcarEntregue(idPedido) {
+    // Atualiza localmente de imediato para sumir da Produção sem demora
+    const alvo = pedidosCache.find(p => p.id === idPedido);
+    if (alvo) alvo.statusEntrega = 'Entregue';
+    renderProducao();
+    renderConcluidos();
+
     await chamarAPI('atualizarStatusPedido', { idPedido, campo: 'entrega', novoValor: 'Entregue' });
     carregarPedidos();
   }
 
+  // TELA CONCLUÍDOS
+  function renderConcluidos() {
+    const busca = (document.getElementById('conc-busca')?.value || '').toLowerCase();
+    const dtIni = document.getElementById('conc-dt-ini')?.value || '';
+    const dtFim = document.getElementById('conc-dt-fim')?.value || '';
+
+    const lista = pedidosCache
+      .filter(p => {
+        if ((p.statusEntrega || 'Pendente') !== 'Entregue') return false;
+        if (dtIni && p.dataEntrega < dtIni) return false;
+        if (dtFim && p.dataEntrega > dtFim) return false;
+        if (busca && !p.cliente.toLowerCase().includes(busca) && !p.id.toLowerCase().includes(busca)) return false;
+        return true;
+      })
+      .sort(compararDataHora);
+
+    const tbody = document.getElementById('tbody-concluidos');
+    if (!tbody) return;
+
+    if (!lista.length) {
+      tbody.innerHTML = '<tr><td colspan="8">Nenhum pedido concluído encontrado.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = lista.map(p => {
+      const dataBr = p.dataEntrega ? p.dataEntrega.split('-').reverse().join('/') : '-';
+      const horaLimpa = limparHorario(p.horarioEntrega);
+      const itensTxt = p.itens.map(i => `• ${i.qtd}x ${i.produto}`).join('<br>');
+      return `
+        <tr>
+          <td><strong>${p.id}</strong></td>
+          <td><strong>${dataBr}</strong></td>
+          <td>${horaLimpa}</td>
+          <td><strong>${p.cliente}</strong><br><small>${p.telefone || 'Sem telefone'}</small></td>
+          <td>${itensTxt}</td>
+          <td>${p.formaPagamento}<br><small>${p.statusPagamento}</small></td>
+          <td>${p.observacoes || '-'}</td>
+          <td class="no-print">
+            <span class="badge badge-pago">Concluído</span><br>
+            <button class="btn btn-outline btn-sm" style="margin-top:4px;" onclick="reabrirPedido('${p.id}')">Reabrir</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  async function reabrirPedido(idPedido) {
+    if (!confirm('Deseja devolver este pedido para a fila de Produção?')) return;
+    const alvo = pedidosCache.find(p => p.id === idPedido);
+    if (alvo) alvo.statusEntrega = 'Pendente';
+    renderConcluidos();
+    renderProducao();
+
+    await chamarAPI('atualizarStatusPedido', { idPedido, campo: 'entrega', novoValor: 'Pendente' });
+    carregarPedidos();
+  }
+
+  // EXPORTAÇÕES CSV
   function exportarCSVFinanceiro() {
     const lista = getPedidosFiltradosFin();
     let csv = 'Pedido;Cliente;Telefone;Data_Entrega;Horario;Itens;Forma_Pagamento;Status_Pagamento;Total\n';
     lista.forEach(p => {
       const itens = p.itens.map(i => `${i.qtd}x ${i.produto}`).join(' | ');
-      csv += `${p.id};"${p.cliente}";"${p.telefone}";${p.dataEntrega};"${p.horarioEntrega}";"${itens}";${p.formaPagamento};${p.statusPagamento};${p.total.toFixed(2).replace('.', ',')}\n`;
+      csv += `${p.id};"${p.cliente}";"${p.telefone}";${p.dataEntrega};"${limparHorario(p.horarioEntrega)}";"${itens}";${p.formaPagamento};${p.statusPagamento};${p.total.toFixed(2).replace('.', ',')}\n`;
     });
     baixarArquivoCSV(csv, 'Relatorio_Financeiro_Natal_2026.csv');
   }
 
   function exportarCSVProducao() {
     const lista = getPedidosFiltradosProd();
-    const dt = document.getElementById('prod-data').value || 'Todas_Datas';
+    const dtIni = document.getElementById('prod-dt-ini').value || 'Inicio';
+    const dtFim = document.getElementById('prod-dt-fim').value || 'Fim';
     let csv = 'Data_Entrega;Horario;Cliente;Telefone;Produto_Vendido;Qtd_Vendida;Produto_Base_Producao;Total_Unidades_Producao;Observacoes\n';
     lista.forEach(p => {
       p.itens.forEach(i => {
-        csv += `${p.dataEntrega};"${p.horarioEntrega}";"${p.cliente}";"${p.telefone}";"${i.produto}";${i.qtd};"${i.produtoBase}";${i.totalUnidadesProducao};"${p.observacoes}"\n`;
+        csv += `${p.dataEntrega};"${limparHorario(p.horarioEntrega)}";"${p.cliente}";"${p.telefone}";"${i.produto}";${i.qtd};"${i.produtoBase}";${i.totalUnidadesProducao};"${p.observacoes}"\n`;
       });
     });
-    baixarArquivoCSV(csv, `Programa_Producao_${dt}.csv`);
+    baixarArquivoCSV(csv, `Programa_Producao_${dtIni}_a_${dtFim}.csv`);
   }
 
   function baixarArquivoCSV(conteudo, nomeArquivo) {
