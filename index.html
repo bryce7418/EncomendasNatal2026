@@ -119,12 +119,16 @@
       padding: 10px 16px; border: none; border-radius: 8px;
       font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.15s;
     }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
     .btn-primary { background: var(--azul); color: #FFF; }
-    .btn-primary:hover { background: #153959; }
+    .btn-primary:hover:not(:disabled) { background: #153959; }
     .btn-gold { background: var(--dourado); color: #FFF; }
-    .btn-gold:hover { background: var(--dourado-escuro); }
+    .btn-gold:hover:not(:disabled) { background: var(--dourado-escuro); }
     .btn-green { background: var(--verde); color: #FFF; }
-    .btn-green:hover { background: #1B5E20; }
+    .btn-green:hover:not(:disabled) { background: #1B5E20; }
     .btn-outline { background: #FFF; border: 1px solid var(--borda); color: var(--texto); }
     .btn-sm { padding: 6px 10px; font-size: 12px; }
 
@@ -246,6 +250,42 @@
     }
     .notif-tag.pag { background: #FFF3E0; color: #E65100; }
     .notif-tag.hora { background: var(--azul-claro); color: var(--azul); }
+
+    .sortido-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid var(--borda);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: #FFFCF8;
+    }
+    .sortido-status-bar {
+      padding: 12px;
+      border-radius: 10px;
+      margin-top: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sortido-status-bar.incompleto {
+      background: #FFF3E0;
+      border: 1px solid #FFB74D;
+      color: #E65100;
+    }
+    .sortido-status-bar.excedido {
+      background: #FFEBEE;
+      border: 1px solid #E57373;
+      color: var(--vinho);
+    }
+    .sortido-status-bar.ok {
+      background: var(--verde-claro);
+      border: 1px solid #81C784;
+      color: var(--verde);
+    }
 
     @media print {
       header, .no-print { display: none !important; }
@@ -669,6 +709,34 @@
 
 </div>
 
+<!-- MODAL COMPOSIÇÃO DOCES SORTIDOS (TRAVA 50 UNIDADES) -->
+<div id="modal-sortidos" class="modal-backdrop hidden">
+  <div class="modal-box" style="max-width:540px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--borda); padding-bottom:10px; margin-bottom:12px;">
+      <h2 style="margin:0; color:var(--azul);" id="sortido-modal-titulo">Montar Kit Doces Sortidos</h2>
+      <button type="button" class="btn btn-outline btn-sm" onclick="fecharModalSortidos()">Cancelar</button>
+    </div>
+
+    <p style="font-size:13px; color:var(--cinza); margin-top:0;">
+      Distribua a quantidade de cada doce abaixo. A soma precisa fechar exatamente <strong>50 unidades</strong> para confirmar o kit.
+    </p>
+
+    <div id="sortido-lista-sabores"></div>
+
+    <div id="sortido-status-bar" class="sortido-status-bar incompleto">
+      <span id="sortido-contagem-txt">Total selecionado: 0 / 50 und</span>
+      <span id="sortido-falta-txt">Faltam 50 und</span>
+    </div>
+
+    <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:8px;">
+      <button type="button" class="btn btn-outline" onclick="fecharModalSortidos()">Cancelar</button>
+      <button type="button" class="btn btn-green" id="btn-confirmar-sortidos" disabled onclick="confirmarKitSortidos()">
+        Confirmar Kit (50 und)
+      </button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL DE NOTIFICAÇÕES -->
 <div id="modal-notificacoes" class="modal-backdrop hidden">
   <div class="modal-box" style="max-width:680px;">
@@ -790,6 +858,13 @@
 <script>
   const API_URL = 'https://script.google.com/macros/s/AKfycbzJMp9DHE_tEucAyX9h14pchGOQQNKLXAt8p5xZn-5MDKoSdR0Oz-AKyBKCpTuiDoa9/exec';
 
+  const SABORES_SORTIDOS = [
+    'Mini Pastel de Nata',
+    'Mini Bombocado',
+    'Mini Mimo',
+    'Mini Quindim'
+  ];
+
   let produtos = [];
   let carrinho = [];
   let pedidosCache = [];
@@ -798,6 +873,32 @@
   let pedidoEmEdicao = null;
   let itensEdicao = [];
   let itensModificadosNaEdicao = false;
+
+  // Estado do Modal de Sortidos
+  let sortidoContexto = {
+    modo: 'carrinho', // 'carrinho' ou 'edicao'
+    produto: null,
+    editIndex: -1,
+    quantidades: {
+      'Mini Pastel de Nata': 0,
+      'Mini Bombocado': 0,
+      'Mini Mimo': 0,
+      'Mini Quindim': 0
+    }
+  };
+
+  function ehKitSortidos(prod) {
+    const nome = String(prod?.nome || prod?.produto || '').toLowerCase();
+    return nome.includes('sortido');
+  }
+
+  function formatarResumoSortidos(comp) {
+    if (!comp) return '';
+    return SABORES_SORTIDOS
+      .filter(s => (Number(comp[s]) || 0) > 0)
+      .map(s => `${comp[s]}x ${s}`)
+      .join(', ');
+  }
 
   // Limpa strings antigas como "Sat Dec 30 1899 09:30:00 GMT-0234..."
   function limparHorario(valor) {
@@ -882,6 +983,136 @@
     }
   }
 
+  // MODAL SORTIDOS (50 UNIDADES)
+  function abrirModalSortidos(modo, produto, compExistente = null, editIndex = -1) {
+    sortidoContexto = {
+      modo: modo,
+      produto: produto,
+      editIndex: editIndex,
+      quantidades: {
+        'Mini Pastel de Nata': Number(compExistente?.['Mini Pastel de Nata']) || 0,
+        'Mini Bombocado': Number(compExistente?.['Mini Bombocado']) || 0,
+        'Mini Mimo': Number(compExistente?.['Mini Mimo']) || 0,
+        'Mini Quindim': Number(compExistente?.['Mini Quindim']) || 0
+      }
+    };
+
+    document.getElementById('sortido-modal-titulo').innerText = `Especificar ${produto.nome}`;
+    renderModalSortidos();
+    document.getElementById('modal-sortidos').classList.remove('hidden');
+  }
+
+  function fecharModalSortidos() {
+    document.getElementById('modal-sortidos').classList.add('hidden');
+  }
+
+  function alterarQtdSortido(sabor, delta) {
+    const atual = Number(sortidoContexto.quantidades[sabor]) || 0;
+    const novo = Math.max(0, atual + delta);
+    sortidoContexto.quantidades[sabor] = novo;
+    renderModalSortidos();
+  }
+
+  function definirQtdSortidoManual(sabor, valorDigitado) {
+    const val = parseInt(valorDigitado, 10);
+    sortidoContexto.quantidades[sabor] = isNaN(val) || val < 0 ? 0 : val;
+    renderModalSortidos();
+  }
+
+  function renderModalSortidos() {
+    const box = document.getElementById('sortido-lista-sabores');
+    box.innerHTML = SABORES_SORTIDOS.map(sabor => {
+      const q = Number(sortidoContexto.quantidades[sabor]) || 0;
+      return `
+        <div class="sortido-row">
+          <div>
+            <strong style="font-size:14px;">${sabor}</strong><br>
+            <small style="color:var(--cinza);">Unidades neste kit</small>
+          </div>
+          <div class="qty-box">
+            <button type="button" class="qty-btn" onclick="alterarQtdSortido('${sabor}', -5)">-5</button>
+            <button type="button" class="qty-btn" onclick="alterarQtdSortido('${sabor}', -1)">-</button>
+            <input type="number" class="qty-input" min="0" max="50" value="${q}" onchange="definirQtdSortidoManual('${sabor}', this.value)" />
+            <button type="button" class="qty-btn" onclick="alterarQtdSortido('${sabor}', 1)">+</button>
+            <button type="button" class="qty-btn" onclick="alterarQtdSortido('${sabor}', 5)">+5</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const total = SABORES_SORTIDOS.reduce((acc, s) => acc + (Number(sortidoContexto.quantidades[s]) || 0), 0);
+    const bar = document.getElementById('sortido-status-bar');
+    const txtContagem = document.getElementById('sortido-contagem-txt');
+    const txtFalta = document.getElementById('sortido-falta-txt');
+    const btnConfirmar = document.getElementById('btn-confirmar-sortidos');
+
+    txtContagem.innerText = `Total selecionado: ${total} / 50 und`;
+    bar.classList.remove('incompleto', 'excedido', 'ok');
+
+    if (total === 50) {
+      bar.classList.add('ok');
+      txtFalta.innerText = 'Fechado (50 und)!';
+      btnConfirmar.disabled = false;
+    } else if (total < 50) {
+      bar.classList.add('incompleto');
+      txtFalta.innerText = `Faltam ${50 - total} und`;
+      btnConfirmar.disabled = true;
+    } else {
+      bar.classList.add('excedido');
+      txtFalta.innerText = `Passou ${total - 50} und!`;
+      btnConfirmar.disabled = true;
+    }
+  }
+
+  function confirmarKitSortidos() {
+    const total = SABORES_SORTIDOS.reduce((acc, s) => acc + (Number(sortidoContexto.quantidades[s]) || 0), 0);
+    if (total !== 50) {
+      return alert('O kit de doces sortidos precisa fechar exatamente 50 unidades.');
+    }
+
+    const compCopia = { ...sortidoContexto.quantidades };
+    const prod = sortidoContexto.produto;
+
+    if (sortidoContexto.modo === 'carrinho') {
+      if (sortidoContexto.editIndex >= 0 && carrinho[sortidoContexto.editIndex]) {
+        carrinho[sortidoContexto.editIndex].composicaoSortidos = compCopia;
+      } else {
+        // Verifica se já existe um kit com exatamente a mesma composição
+        const chaveNova = JSON.stringify(compCopia);
+        const existente = carrinho.find(
+          i => i.codigo === prod.codigo && JSON.stringify(i.composicaoSortidos || {}) === chaveNova
+        );
+        if (existente) {
+          existente.qtd++;
+        } else {
+          carrinho.push({
+            ...prod,
+            qtd: 1,
+            composicaoSortidos: compCopia
+          });
+        }
+      }
+      renderCarrinho();
+    } else if (sortidoContexto.modo === 'edicao') {
+      if (sortidoContexto.editIndex >= 0 && itensEdicao[sortidoContexto.editIndex]) {
+        itensEdicao[sortidoContexto.editIndex].composicaoSortidos = compCopia;
+      } else {
+        itensEdicao.push({
+          codigo: prod.codigo,
+          nome: prod.nome.replace(/\s*\[Sortidos:[^\]]+\]/g, '').trim(),
+          preco: prod.preco,
+          fator: prod.fator || 50,
+          qtd: 1,
+          composicaoSortidos: compCopia
+        });
+      }
+      itensModificadosNaEdicao = true;
+      renderItensEdicao();
+    }
+
+    fecharModalSortidos();
+  }
+
   // NOTIFICAÇÕES
   function obterNotificacoes() {
     const alertas = [];
@@ -956,7 +1187,6 @@
     fecharModalNotificacoes();
     pedidoDestacadoId = idPedido;
 
-    // Limpa filtros da tela Encomendas para garantir que o pedido apareça
     document.getElementById('enc-busca').value = idPedido;
     document.getElementById('enc-data').value = '';
     document.getElementById('enc-status-pag').value = '';
@@ -1015,7 +1245,11 @@
     }
     box.innerHTML = lista.map(p => {
       const idxReal = produtos.findIndex(x => x.codigo === p.codigo);
-      const infoFator = p.fator > 1 ? `Equivale a ${p.fator} und (${p.produtoBase})` : 'Item unitário';
+      const isSortido = ehKitSortidos(p);
+      const infoFator = isSortido
+        ? 'Escolha os 4 sabores (50 und)'
+        : (p.fator > 1 ? `Equivale a ${p.fator} und (${p.produtoBase})` : 'Item unitário');
+      const btnTexto = isSortido ? '+ Escolher Sabores' : '+ Adicionar';
       return `
         <div class="prod-card">
           <div>
@@ -1025,7 +1259,7 @@
           </div>
           <div>
             <div class="prod-price">${fmtBRL(p.preco)}</div>
-            <button class="btn btn-primary btn-sm" style="width:100%;" onclick="addCarrinho(${idxReal})">+ Adicionar</button>
+            <button class="btn btn-primary btn-sm" style="width:100%;" onclick="addCarrinho(${idxReal})">${btnTexto}</button>
           </div>
         </div>
       `;
@@ -1064,10 +1298,22 @@
   function addCarrinho(idx) {
     const p = produtos[idx];
     if (!p) return;
+
+    if (ehKitSortidos(p)) {
+      abrirModalSortidos('carrinho', p, null, -1);
+      return;
+    }
+
     const ex = carrinho.find(i => i.codigo === p.codigo);
     if (ex) ex.qtd++;
     else carrinho.push({ ...p, qtd: 1 });
     renderCarrinho();
+  }
+
+  function editarSaboresCarrinho(idx) {
+    const item = carrinho[idx];
+    if (!item) return;
+    abrirModalSortidos('carrinho', item, item.composicaoSortidos, idx);
   }
 
   function alterarQtd(idx, delta) {
@@ -1122,13 +1368,20 @@
     let totalUnid = 0;
     box.innerHTML = carrinho.map((item, idx) => {
       const sub = item.preco * item.qtd;
-      const unid = item.fator * item.qtd;
+      const unid = (item.fator || 1) * item.qtd;
       subtotal += sub;
       totalUnid += unid;
+
+      const resumoSort = item.composicaoSortidos ? formatarResumoSortidos(item.composicaoSortidos) : '';
+      const detalheSortHtml = resumoSort
+        ? `<div style="font-size:11px; color:var(--dourado-escuro); margin-top:2px;">${resumoSort} <a href="javascript:void(0)" onclick="editarSaboresCarrinho(${idx})" style="color:var(--azul); font-weight:700;">[Alterar sabores]</a></div>`
+        : '';
+
       return `
         <div class="cart-item">
           <div style="flex:1;">
-            <strong>${item.nome}</strong><br>
+            <strong>${item.nome}</strong>
+            ${detalheSortHtml}
             <small style="color:var(--cinza);">${fmtBRL(item.preco)} • Prod: ${unid} und</small>
           </div>
           <div class="qty-box">
@@ -1272,10 +1525,11 @@
     itensModificadosNaEdicao = false;
     itensEdicao = ped.itens.map(i => ({
       codigo: i.codigo,
-      nome: i.produto,
+      nome: i.produto.replace(/\s*\[Sortidos:[^\]]+\]/g, '').trim(),
       preco: Number(i.precoUnit) || 0,
       fator: Number(i.fator) || 1,
-      qtd: Number(i.qtd) || 1
+      qtd: Number(i.qtd) || 1,
+      composicaoSortidos: i.composicaoSortidos || null
     }));
 
     document.getElementById('edit-id-label').innerText = `(${ped.id})`;
@@ -1297,7 +1551,6 @@
     document.getElementById('edit-status-pag').value = ped.statusPagamento || 'Pago';
     document.getElementById('edit-obs').value = ped.observacoes || '';
 
-    // Preenche desconto caso exista diferença entre subtotal dos itens e total salvo
     const subtotalAtual = itensEdicao.reduce((acc, i) => acc + (i.preco * i.qtd), 0);
     const diff = Number((subtotalAtual - (Number(ped.total) || 0)).toFixed(2));
     if (diff > 0.01) {
@@ -1363,12 +1616,24 @@
     const p = produtos[idx];
     if (!p) return;
 
+    if (ehKitSortidos(p)) {
+      abrirModalSortidos('edicao', p, null, -1);
+      return;
+    }
+
     const existente = itensEdicao.find(i => i.codigo === p.codigo);
     if (existente) existente.qtd++;
     else itensEdicao.push({ codigo: p.codigo, nome: p.nome, preco: p.preco, fator: p.fator, qtd: 1 });
 
     itensModificadosNaEdicao = true;
     renderItensEdicao();
+  }
+
+  function editarSaboresEdicao(idx) {
+    if (!confirmarAlteracaoItensSePago()) return;
+    const item = itensEdicao[idx];
+    if (!item) return;
+    abrirModalSortidos('edicao', item, item.composicaoSortidos, idx);
   }
 
   function alterarQtdEdicao(idx, delta) {
@@ -1410,10 +1675,18 @@
     box.innerHTML = itensEdicao.map((item, idx) => {
       const sub = item.preco * item.qtd;
       subtotal += sub;
+
+      const resumoSort = item.composicaoSortidos ? formatarResumoSortidos(item.composicaoSortidos) : '';
+      const isSort = ehKitSortidos(item);
+      const detalheSortHtml = isSort
+        ? `<div style="font-size:11px; color:var(--dourado-escuro); margin-top:2px;">${resumoSort || 'Sabores não definidos'} <a href="javascript:void(0)" onclick="editarSaboresEdicao(${idx})" style="color:var(--azul); font-weight:700;">[Definir sabores]</a></div>`
+        : '';
+
       return `
         <div class="cart-item">
           <div style="flex:1;">
-            <strong>${item.nome}</strong><br>
+            <strong>${item.nome}</strong>
+            ${detalheSortHtml}
             <small style="color:var(--cinza);">${fmtBRL(item.preco)} cada</small>
           </div>
           <div class="qty-box">
@@ -1571,7 +1844,7 @@
     carregarPedidos();
   }
 
-  // TELA PRODUÇÃO (APENAS PEDIDOS PAGOS + NÃO CONCLUÍDOS + DATA INICIAL/FINAL + ORDENAÇÃO DATA/HORA)
+  // TELA PRODUÇÃO (APENAS PEDIDOS PAGOS + DESMEMBRAMENTO DOS DOCES SORTIDOS)
   function limparDatasProducao() {
     document.getElementById('prod-dt-ini').value = '';
     document.getElementById('prod-dt-fim').value = '';
@@ -1599,6 +1872,23 @@
 
     lista.forEach(p => {
       p.itens.forEach(item => {
+        // Se o item for Kit Sortidos com sabores especificados, desmembra nos 4 doces da cozinha
+        if (item.composicaoSortidos) {
+          SABORES_SORTIDOS.forEach(sabor => {
+            const qtdPorKit = Number(item.composicaoSortidos[sabor]) || 0;
+            if (qtdPorKit > 0) {
+              const totalSabor = qtdPorKit * Number(item.qtd || 1);
+              if (!mapaProd[sabor]) {
+                mapaProd[sabor] = { totalUnid: 0, origem: {} };
+              }
+              mapaProd[sabor].totalUnid += totalSabor;
+              const labelOrigem = `Kit Sortidos (${qtdPorKit}/kit)`;
+              mapaProd[sabor].origem[labelOrigem] = (mapaProd[sabor].origem[labelOrigem] || 0) + Number(item.qtd || 1);
+            }
+          });
+          return;
+        }
+
         const base = item.produtoBase || item.produto;
         if (!mapaProd[base]) {
           mapaProd[base] = { totalUnid: 0, origem: {} };
