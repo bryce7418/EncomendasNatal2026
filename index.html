@@ -876,7 +876,7 @@
 
   // Estado do Modal de Sortidos
   let sortidoContexto = {
-    modo: 'carrinho', // 'carrinho' ou 'edicao'
+    modo: 'carrinho',
     produto: null,
     editIndex: -1,
     quantidades: {
@@ -893,7 +893,14 @@
   }
 
   function formatarResumoSortidos(comp) {
-    function formatarItemComSortidosHTML(item, mostrarUnidades = false) {
+    if (!comp) return '';
+    return SABORES_SORTIDOS
+      .filter(s => (Number(comp[s]) || 0) > 0)
+      .map(s => `${comp[s]}x ${s}`)
+      .join(', ');
+  }
+
+  function formatarItemComSortidosHTML(item, mostrarUnidades = false) {
     const nomeLimpo = String(item.produto || '')
       .replace(/\s*\[Sortidos:[^\]]+\]/g, '')
       .trim();
@@ -912,13 +919,16 @@
       }
     }
 
+    if (ehKitSortidos(item)) {
+      return `
+        <strong>${item.qtd}x ${nomeLimpo}</strong>${sufixoUnid}
+        <div style="margin:3px 0 4px 10px; font-size:11px; color:var(--vinho); font-weight:700;">
+          ⚠ Sabores não definidos (defina na aba Encomendas &gt; Editar)
+        </div>
+      `;
+    }
+
     return `${item.qtd}x ${nomeLimpo}${sufixoUnid}`;
-  }
-    if (!comp) return '';
-    return SABORES_SORTIDOS
-      .filter(s => (Number(comp[s]) || 0) > 0)
-      .map(s => `${comp[s]}x ${s}`)
-      .join(', ');
   }
 
   // Limpa strings antigas como "Sat Dec 30 1899 09:30:00 GMT-0234..."
@@ -1098,7 +1108,6 @@
       if (sortidoContexto.editIndex >= 0 && carrinho[sortidoContexto.editIndex]) {
         carrinho[sortidoContexto.editIndex].composicaoSortidos = compCopia;
       } else {
-        // Verifica se já existe um kit com exatamente a mesma composição
         const chaveNova = JSON.stringify(compCopia);
         const existente = carrinho.find(
           i => i.codigo === prod.codigo && JSON.stringify(i.composicaoSortidos || {}) === chaveNova
@@ -1519,7 +1528,7 @@
     tbody.innerHTML = filtrados.map(p => {
       const dataBr = p.dataEntrega ? p.dataEntrega.split('-').reverse().join('/') : '-';
       const horaLimpa = limparHorario(p.horarioEntrega);
-     const itensTxt = p.itens.map(i => formatarItemComSortidosHTML(i, false)).join('<br>');
+      const itensTxt = p.itens.map(i => formatarItemComSortidosHTML(i, false)).join('<br>');
       const badgeClass = p.statusPagamento === 'Pago' ? 'badge-pago' : 'badge-pend';
       const destaqueClass = pedidoDestacadoId === p.id ? 'row-highlight' : '';
       return `
@@ -1840,7 +1849,7 @@
     tbody.innerHTML = lista.map(p => {
       const dataBr = p.dataEntrega ? p.dataEntrega.split('-').reverse().join('/') : '-';
       const horaLimpa = limparHorario(p.horarioEntrega);
-      const itensTxt = p.itens.map(i => `${i.qtd}x ${i.produto}`).join('; ');
+      const itensTxt = p.itens.map(i => formatarItemComSortidosHTML(i, false)).join('<br>');
       const badgeClass = p.statusPagamento === 'Pago' ? 'badge-pago' : 'badge-pend';
       return `
         <tr>
@@ -1893,7 +1902,6 @@
 
     lista.forEach(p => {
       p.itens.forEach(item => {
-        // Se o item for Kit Sortidos com sabores especificados, desmembra nos 4 doces da cozinha
         if (item.composicaoSortidos) {
           SABORES_SORTIDOS.forEach(sabor => {
             const qtdPorKit = Number(item.composicaoSortidos[sabor]) || 0;
@@ -1938,7 +1946,32 @@
       }).join('');
     }
 
-  tbodyPed
+    const tbodyPed = document.getElementById('tbody-prod-pedidos');
+    if (!lista.length) {
+      tbodyPed.innerHTML = '<tr><td colspan="7">Nenhuma entrega paga programada para este período.</td></tr>';
+    } else {
+      tbodyPed.innerHTML = lista.map(p => {
+        const dataBr = p.dataEntrega ? p.dataEntrega.split('-').reverse().join('/') : '-';
+        const horaLimpa = limparHorario(p.horarioEntrega);
+        const itensTxt = p.itens
+          .map(i => `<div style="margin-bottom:4px;">• ${formatarItemComSortidosHTML(i, true)}</div>`)
+          .join('');
+        return `
+          <tr>
+            <td><strong>${dataBr}</strong></td>
+            <td><strong>${horaLimpa}</strong></td>
+            <td><strong>${p.cliente}</strong><br><small>${p.telefone || 'Sem telefone'}</small></td>
+            <td>${itensTxt}</td>
+            <td>${p.formaPagamento}<br><small>${p.statusPagamento}</small></td>
+            <td>${p.observacoes || '-'}</td>
+            <td class="no-print">
+              <button class="btn btn-green btn-sm" onclick="marcarEntregue('${p.id}')">Concluir</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+  }
 
   async function marcarEntregue(idPedido) {
     const alvo = pedidosCache.find(p => p.id === idPedido);
@@ -1978,7 +2011,7 @@
     tbody.innerHTML = lista.map(p => {
       const dataBr = p.dataEntrega ? p.dataEntrega.split('-').reverse().join('/') : '-';
       const horaLimpa = limparHorario(p.horarioEntrega);
-    const itensTxt = p.itens.map(i => `• ${formatarItemComSortidosHTML(i, false)}`).join('<br>');
+      const itensTxt = p.itens.map(i => `• ${formatarItemComSortidosHTML(i, false)}`).join('<br>');
       return `
         <tr>
           <td><strong>${p.id}</strong></td>
