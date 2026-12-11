@@ -1938,43 +1938,7 @@
       }).join('');
     }
 
-   const tbodyPed = document.getElementById('tbody-prod-pedidos');
-    if (!lista.length) {
-      tbodyPed.innerHTML = '<tr><td colspan="7">Nenhuma entrega paga programada para este período.</td></tr>';
-    } else {
-      tbodyPed.innerHTML = lista.map(p => {
-        const dataBr = p.dataEntrega ? p.dataEntrega.split('-').reverse().join('/') : '-';
-        const horaLimpa = limparHorario(p.horarioEntrega);
-        const itensTxt = p.itens.map(i => formatarItemComSortidosHTML(i, false)).join('<br>');
-        return `
-          <tr>
-            <td><strong>${dataBr}</strong></td>
-            <td><strong>${horaLimpa}</strong></td>
-            <td><strong>${p.cliente}</strong><br><small>${p.telefone || 'Sem telefone'}</small></td>
-            <td>${itensTxt}</td>
-            <td>${p.formaPagamento}<br><small>${p.statusPagamento}</small></td>
-            <td>${p.observacoes || '-'}</td>
-            <td class="no-print">
-              <button class="btn btn-green btn-sm" onclick="marcarEntregue('${p.id}')">Concluir</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }          <tr>
-            <td><strong>${dataBr}</strong></td>
-            <td><strong>${horaLimpa}</strong></td>
-            <td><strong>${p.cliente}</strong><br><small>${p.telefone || 'Sem telefone'}</small></td>
-            <td>${itensTxt}</td>
-            <td>${p.formaPagamento}<br><small>${p.statusPagamento}</small></td>
-            <td>${p.observacoes || '-'}</td>
-            <td class="no-print">
-              <button class="btn btn-green btn-sm" onclick="marcarEntregue('${p.id}')">Concluir</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-  }
+  tbodyPed
 
   async function marcarEntregue(idPedido) {
     const alvo = pedidosCache.find(p => p.id === idPedido);
@@ -2014,7 +1978,7 @@
     tbody.innerHTML = lista.map(p => {
       const dataBr = p.dataEntrega ? p.dataEntrega.split('-').reverse().join('/') : '-';
       const horaLimpa = limparHorario(p.horarioEntrega);
-      const itensTxt = p.itens.map(i => `• ${formatarItemComSortidosHTML(i, false)}`).join('<br>');
+    const itensTxt = p.itens.map(i => `• ${formatarItemComSortidosHTML(i, false)}`).join('<br>');
       return `
         <tr>
           <td><strong>${p.id}</strong></td>
