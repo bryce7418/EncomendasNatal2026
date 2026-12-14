@@ -1900,19 +1900,20 @@
     const lista = getPedidosFiltradosProd();
     const mapaProd = {};
 
-    lista.forEach(p => {
+   lista.forEach(p => {
       p.itens.forEach(item => {
         if (item.composicaoSortidos) {
           SABORES_SORTIDOS.forEach(sabor => {
             const qtdPorKit = Number(item.composicaoSortidos[sabor]) || 0;
             if (qtdPorKit > 0) {
+              const nomeBaseProducao = `${sabor} (und)`;
               const totalSabor = qtdPorKit * Number(item.qtd || 1);
-              if (!mapaProd[sabor]) {
-                mapaProd[sabor] = { totalUnid: 0, origem: {} };
+              if (!mapaProd[nomeBaseProducao]) {
+                mapaProd[nomeBaseProducao] = { totalUnid: 0, origem: {} };
               }
-              mapaProd[sabor].totalUnid += totalSabor;
+              mapaProd[nomeBaseProducao].totalUnid += totalSabor;
               const labelOrigem = `Kit Sortidos (${qtdPorKit}/kit)`;
-              mapaProd[sabor].origem[labelOrigem] = (mapaProd[sabor].origem[labelOrigem] || 0) + Number(item.qtd || 1);
+              mapaProd[nomeBaseProducao].origem[labelOrigem] = (mapaProd[nomeBaseProducao].origem[labelOrigem] || 0) + Number(item.qtd || 1);
             }
           });
           return;
